@@ -97,6 +97,7 @@ window.addEventListener("message", async (ev) => {
 
   if (msg.type === "sc:ls:set") {
     const k = String(msg.key), v = String(msg.value);
+    if (k === "smartcal_remote_ir_hol_v1" || k === "smartcal_emg_archive_v1") return;
     if (storeCache[k] === v) return;
     storeCache[k] = v;
     const affectsIcon = (k === "cal_cfg_v4" || k === "cal_notes_v4");
@@ -174,7 +175,12 @@ async function bootAppFrame() {
   const res = await chrome.storage.local.get(STORAGE_KEY);
   storeCache = (res && res[STORAGE_KEY] && typeof res[STORAGE_KEY] === "object") ? { ...res[STORAGE_KEY] } : {};
   applyHostThemeAndLang(storeCache);
-  frame.name = JSON.stringify({ __smartcalBootStorage: storeCache, __smartcalChromeMode: mode });
+  const leanBoot = {};
+  for (const [bk, bv] of Object.entries(storeCache)) {
+    if (bk === "smartcal_remote_ir_hol_v1" || bk === "smartcal_emg_archive_v1") continue;
+    leanBoot[bk] = bv;
+  }
+  frame.name = JSON.stringify({ __smartcalBootStorage: leanBoot, __smartcalChromeMode: mode });
   frame.src = chrome.runtime.getURL("app/index.html");
 }
 
