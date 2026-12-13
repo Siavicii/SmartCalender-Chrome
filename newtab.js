@@ -2012,7 +2012,7 @@ function usAqiToPm25Nt(aqi) {
 async function fetchRealtimeAqiNt(lat, lon) {
   const latN = Number(lat), lonN = Number(lon), bust = Date.now();
   const cityNameCur = (cfg && cfg.city) ? (cfg.city.split(",")[2] || "تهران") : "تهران";
-  const cachedAqiNt = readFreshAqiCacheNt(cityNameCur);
+  const cachedAqiNt = readFreshAqiCacheObj(cityNameCur);
   const hasIqairKey = !!(cfg && cfg.iqairKey && String(cfg.iqairKey).trim());
   if (hasIqairKey) {
     if (cachedAqiNt && cachedAqiNt.source === "iqair" && (Date.now() - Number(cachedAqiNt.updatedAt || 0) < 15 * 60 * 1000)) {
