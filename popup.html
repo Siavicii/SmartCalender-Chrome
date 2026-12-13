@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smart Cal</title>
+  <link rel="stylesheet" href="css/chrome.css">
+</head>
+<body class="compact" data-mode="popup">
+  <header class="topbar">
+    <div class="brand">
+      <span>📅 Smart Cal</span>
+      <span class="brand-badge">v81.9</span>
+    </div>
+    <div class="top-controls">
+      <select id="langSel" class="btn sm" aria-label="Language">
+        <option value="fa">🇮🇷 FA</option>
+        <option value="ku">☀️ KU</option>
+        <option value="en">🇬🇧 EN</option>
+      </select>
+      <select id="calTypeSel" class="btn sm" aria-label="Calendar">
+        <option value="jalali">☀️ شمسی</option>
+        <option value="kurdish">🏔️ کوردی</option>
+        <option value="gregorian">🌍 میلادی</option>
+      </select>
+      <button id="themeBtn" class="btn sm" type="button">🌙</button>
+    </div>
+  </header>
+
+  <nav class="compact-nav" id="compactNav">
+    <button class="tab act" data-pane="cal" type="button" id="cnav-cal">📅 تقویم</button>
+    <button class="tab" data-pane="news" type="button" id="cnav-news">📰 اخبار</button>
+    <button class="tab" data-pane="tools" type="button" id="cnav-tools">⏱️ ابزار</button>
+    <button class="tab" data-pane="notes" type="button" id="cnav-notes">📝 یادداشت</button>
+  </nav>
+
+  <main class="grid">
+    <section class="card pane" data-pane="cal">
+      <div class="cal-nav">
+        <button id="prevMonBtn" class="btn sm" type="button">◀</button>
+        <div>
+          <div id="calMonthLbl" class="cal-month-lbl">—</div>
+          <div id="calSubLbl" class="cal-sub-lbl">—</div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button id="todayBtn" class="btn sm" type="button">امروز</button>
+          <button id="nextMonBtn" class="btn sm" type="button">▶</button>
+        </div>
+      </div>
+      <div id="calWdRow" class="cal-grid"></div>
+      <div id="calDaysGrid" class="cal-grid" style="margin-top:4px"></div>
+      <div class="card-hd" style="margin-top:10px;margin-bottom:5px">
+        <div class="card-title" id="dayEvTitle">📌 مناسبت‌ها و تعطیلات اضطراری</div>
+        <span id="selDateBadge" class="muted"></span>
+      </div>
+      <div id="dayEvList" class="ev-list"></div>
+    </section>
+
+    <section class="card pane hidden" data-pane="news">
+      <div class="card-hd">
+        <div class="card-title" id="newsTitle">📰 اخبار لحظه‌ای</div>
+        <button id="newsRefreshBtn" class="btn sm" type="button">🔄 بروزرسانی</button>
+      </div>
+      <div id="newsTabs" class="tabs">
+        <button class="tab act" data-cat="iran" type="button" id="ntab-iran">ایران</button>
+        <button class="tab" data-cat="tech" type="button" id="ntab-tech">فناوری</button>
+        <button class="tab" data-cat="economy" type="button" id="ntab-economy">اقتصاد</button>
+        <button class="tab" data-cat="sports" type="button" id="ntab-sports">ورزش</button>
+        <button class="tab" data-cat="world" type="button" id="ntab-world">جهان</button>
+      </div>
+      <div id="newsList" class="news-list"></div>
+    </section>
+
+    <div class="col pane hidden" data-pane="tools">
+      <section class="card">
+        <div class="card-hd">
+          <div class="card-title" id="weatherTitle">🌤️ آب‌وهوا</div>
+          <select id="citySel" class="btn sm">
+            <option value="35.6892,51.3890,تهران">تهران</option>
+            <option value="35.3149,46.9988,سنندج">سنندج</option>
+            <option value="36.2605,59.6168,مشهد">مشهد</option>
+            <option value="32.6546,51.6680,اصفهان">اصفهان</option>
+            <option value="29.5918,52.5837,شیراز">شیراز</option>
+            <option value="38.0962,46.2738,تبریز">تبریز</option>
+            <option value="53.3498,-6.2603,Dublin">Dublin</option>
+          </select>
+        </div>
+        <div class="weather-main">
+          <div>
+            <div id="wTemp" class="weather-temp">--°</div>
+            <div id="wDesc" class="muted">—</div>
+          </div>
+          <div id="wIcon" style="font-size:34px">🌤️</div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-hd">
+          <div class="card-title" id="pomoTitle">⏱️ تایمر تمرکز (پومودورو)</div>
+          <span id="pomoStatus" class="muted"></span>
+        </div>
+        <div id="pomoDisplay" class="pomo-display">25:00</div>
+        <div class="pomo-row">
+          <button id="pomoStartBtn" class="btn pri sm" type="button">▶ شروع</button>
+          <button id="pomoResetBtn" class="btn sm" type="button">↺ ریست</button>
+          <button class="btn sm pomo-preset" data-min="25" type="button">25m</button>
+          <button class="btn sm pomo-preset" data-min="5" type="button">5m</button>
+          <button class="btn sm pomo-preset" data-min="15" type="button">15m</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-hd">
+          <div class="card-title" id="falTitle">🔮 پیام و طالع امروز</div>
+          <span id="falDateLbl" class="muted"></span>
+        </div>
+        <div id="falBody" style="font-size:12px;line-height:1.7"></div>
+      </section>
+    </div>
+
+    <section class="card pane hidden" data-pane="notes">
+      <div class="card-hd">
+        <div class="card-title" id="notesTitle">📝 یادداشت‌ها و کارهای روز</div>
+        <span id="notesCount" class="muted">0</span>
+      </div>
+      <form id="noteForm" class="note-form">
+        <input id="noteInput" type="text" placeholder="یادداشت جدید برای روز انتخابی...">
+        <button class="btn pri sm" type="submit" id="noteAddBtn">➕</button>
+      </form>
+      <div id="notesList" class="note-list"></div>
+    </section>
+  </main>
+
+  <script src="js/chrome-app.js"></script>
+</body>
+</html>

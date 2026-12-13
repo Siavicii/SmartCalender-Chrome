@@ -1,0 +1,37 @@
+name: Package & Release Chrome Extension
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate manifest & JS
+        run: |
+          node --check js/background.js
+          node --check js/chrome-app.js
+          python3 -c "import json; m=json.load(open('manifest.json')); print('VER=', m['version'])"
+
+      - name: Package ZIP
+        id: pkg
+        run: |
+          VER=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          zip -r "SmartCal-Chrome-v${VER}.zip" manifest.json newtab.html popup.html sidepanel.html holidays.json daily_fal.json css js icons fonts
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.pkg.outputs.version }}
+          name: Smart Cal Chrome v${{ steps.pkg.outputs.version }}
+          files: SmartCal-Chrome-v${{ steps.pkg.outputs.version }}.zip
+          generate_release_notes: true
