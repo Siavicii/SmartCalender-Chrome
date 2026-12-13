@@ -39,3 +39,15 @@ jobs:
           name: Smart Cal Chrome v${{ steps.pkg.outputs.version }}
           files: SmartCal-Chrome-v${{ steps.pkg.outputs.version }}.zip
           generate_release_notes: true
+
+      - name: Cleanup Previous Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_TAG: v${{ steps.pkg.outputs.version }}
+        run: |
+          for tag in $(gh release list --limit 50 --json tagName --jq '.[].tagName'); do
+            if [ "$tag" != "$CURRENT_TAG" ]; then
+              echo "Deleting old release: $tag"
+              gh release delete "$tag" --yes --cleanup-tag || true
+            fi
+          done
