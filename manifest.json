@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Smart Cal — تقویم هوشمند، اخبار لحظه‌ای و داشبورد کروم",
+  "name": "Smart Cal — تقویم هوشمند جامع",
   "short_name": "Smart Cal",
   "version": "81.9",
-  "description": "تقویم هوشمند سه‌زبانه (شمسی، کوردی، میلادی) با آیکون عددی پویا، تعطیلات اضطراری، اخبار لحظه‌ای، تایمر پومودورو، آب‌وهوا، نرخ طلا و ارز و یادداشت‌ها",
+  "description": "تقویم هوشمند فارسی، کوردی و میلادی، صفحه New Tab اختصاصی، نرخ لحظه‌ای طلا و ارز، آب‌وهوا، یادداشت و طالع روزانه با آیکون تاریخ پویا و پنل کناری کروم",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -11,8 +11,8 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Smart Cal",
-    "default_popup": "popup.html",
+    "default_title": "Smart Cal — تقویم هوشمند جامع",
+    "default_popup": "host.html?mode=popup",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -21,21 +21,73 @@
     }
   },
   "side_panel": {
-    "default_path": "sidepanel.html"
+    "default_path": "host.html?mode=sidepanel"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://*.open-meteo.com/*",
+    "https://api.waqi.info/*",
+    "https://*.tgju.org/*",
+    "https://cdn.jsdelivr.net/*",
+    "https://raw.githubusercontent.com/*",
+    "https://open.er-api.com/*",
+    "https://api.gold-api.com/*",
+    "https://api.nobitex.ir/*",
+    "https://api.wallex.ir/*",
+    "https://api.tetherland.com/*",
+    "https://api.bigdatacloud.net/*",
+    "https://date.nager.at/*",
+    "https://ipwho.is/*",
+    "https://ipapi.co/*",
+    "https://nominatim.openstreetmap.org/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://www.googleapis.com/*",
+    "https://*.isna.ir/*",
+    "https://*.mehrnews.com/*",
+    "https://*.irna.ir/*",
+    "https://*.eghtesadnews.com/*",
+    "https://*.zoomit.ir/*",
+    "https://*.digiato.com/*",
+    "https://*.varzesh3.com/*",
+    "https://feeds.bbci.co.uk/*",
+    "https://feeds.npr.org/*",
+    "https://*.theverge.com/*",
+    "https://*.workers.dev/*",
+    "https://*.aqicn.org/*",
+    "https://api.airvisual.com/*",
+    "https://siavicii.github.io/*",
+    "https://airnow.tehran.ir/*",
+    "https://data.sensor.community/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "باز کردن سریع پنجره Smart Cal"
+    },
+    "open-sidepanel": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "باز کردن Smart Cal در پنل کناری کروم (Side Panel)"
+    }
+  },
+  "sandbox": {
+    "pages": [
+      "app/index.html"
+    ]
   },
   "chrome_url_overrides": {
     "newtab": "newtab.html"
-  },
-  "background": {
-    "service_worker": "js/background.js"
-  },
-  "permissions": [
-    "alarms",
-    "storage",
-    "notifications",
-    "sidePanel"
-  ],
-  "host_permissions": [
-    "https://*/*"
-  ]
+  }
 }

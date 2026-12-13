@@ -1,156 +1,519 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Smart Cal — داشبورد تب جدید</title>
-  <link rel="stylesheet" href="css/chrome.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Cal — تب جدید هوشمند</title>
+<link rel="icon" type="image/png" href="./icons/icon-48.png">
+<link rel="stylesheet" href="./newtab.css">
 </head>
-<body data-mode="newtab">
-  <header class="topbar">
-    <div class="brand">
-      <span>📅 Smart Cal</span>
-      <span class="brand-badge">v81.9 Chrome</span>
-    </div>
-    <div class="top-controls">
-      <select id="langSel" class="btn" aria-label="Language">
-        <option value="fa">🇮🇷 فارسی</option>
-        <option value="ku">☀️ کوردی</option>
-        <option value="en">🇬🇧 English</option>
-      </select>
-      <select id="calTypeSel" class="btn" aria-label="Calendar">
-        <option value="jalali">☀️ شمسی</option>
-        <option value="kurdish">🏔️ کوردی</option>
-        <option value="gregorian">🌍 میلادی</option>
-      </select>
-      <button id="themeBtn" class="btn" type="button">🌙</button>
-      <a id="openPwaBtn" class="btn pri" href="https://siavicii.github.io/SmartCalender-PWA/" target="_blank" rel="noopener">🌐 نسخه کامل PWA</a>
-    </div>
-  </header>
+<body data-wp="auto" data-layout="balanced" data-clock-pos="center">
+  <div id="ntCustomWpBg" aria-hidden="true"></div>
+  <div id="ntWeatherAtmLayer" aria-hidden="true"></div>
+  <div class="nt-shell" id="ntShell">
+    <header class="nt-topbar">
+      <div class="nt-brand">
+        <img src="./icons/icon-48.png" alt="Smart Cal" class="nt-logo">
+        <div>
+          <div class="nt-greeting" id="ntGreeting">خوش آمدید</div>
+          <div class="nt-subbrand">Smart Cal Dashboard • v81.9</div>
+        </div>
+      </div>
 
-  <section class="hero">
-    <div id="heroClock" class="clock">--:--</div>
-    <div id="heroDates" class="hero-dates"></div>
-    <form id="searchForm" class="search-wrap">
-      <select id="searchEngine">
-        <option value="google">Google</option>
-        <option value="ddg">DuckDuckGo</option>
-        <option value="youtube">YouTube</option>
-        <option value="wiki">Wikipedia</option>
-        <option value="github">GitHub</option>
-      </select>
-      <input id="searchInput" type="text" autocomplete="off" placeholder="جستجو در وب...">
-      <button class="btn pri" type="submit" id="searchSubmitBtn">🔍</button>
-    </form>
-    <div id="bookmarksBar" class="bookmarks"></div>
-  </section>
+      <!-- Compact Inline Clock (shown only when Clock Position = inline-bar) -->
+      <div class="nt-inline-clock" id="ntInlineClock">
+        <span class="nt-ic-time" id="ntInlineTime">--:--</span>
+        <span class="nt-ic-sep">•</span>
+        <span class="nt-ic-date" id="ntInlineDate">---</span>
+      </div>
 
-  <main class="grid">
-    <!-- Column 1: Calendar & Day Details + Emergency Closures -->
-    <div class="col">
-      <section class="card">
-        <div class="cal-nav">
-          <button id="prevMonBtn" class="btn sm" type="button">◀</button>
-          <div>
-            <div id="calMonthLbl" class="cal-month-lbl">—</div>
-            <div id="calSubLbl" class="cal-sub-lbl">—</div>
+      <div class="nt-top-actions">
+        <button type="button" id="btnNtDesignStudio" class="nt-pill-btn nt-design-btn" title="باز کردن استودیو طراحی، چیدمان، ساعت و کارت‌ها">🎨 طراحی و چیدمان</button>
+        <button type="button" id="btnNtSidePanel" class="nt-pill-btn" title="باز کردن در پنل کناری (Alt+Shift+C)">📌 پنل کناری</button>
+        <button type="button" id="btnNtFullApp" class="nt-pill-btn nt-primary-btn" title="باز کردن نسخه کامل Smart Cal">📅 تقویم کامل</button>
+        <button type="button" id="btnNtThemeToggle" class="nt-pill-btn" title="تغییر سریع حالت روز و شب">🌓 تم</button>
+      </div>
+    </header>
+
+    <section class="nt-hero" id="ntHeroSec">
+      <div class="nt-hero-clock-block" id="ntSecClock">
+        <div class="nt-primary-date" id="ntPrimaryDate">در حال بارگذاری تاریخ...</div>
+        <div class="nt-clock-wrap">
+          <div class="nt-clock" id="ntClock">--:--</div>
+          <div class="nt-sec" id="ntSec">00</div>
+        </div>
+        <div class="nt-alt-dates" id="ntAltDates"></div>
+        <!-- Unified Expandable Weather Pill + Rich Forecast Popover underneath Clock -->
+        <div class="nt-cw-wrap" id="ntCwWrap">
+          <button type="button" class="nt-clock-weather" id="ntClockWeather" aria-expanded="false" aria-controls="ntCwPopover" title="کلیک برای مشاهده جزئیات آب‌وهوا و پیش‌بینی ۴ روزه">
+            <div class="nt-cw-now">
+              <span class="nt-cw-ico" id="ntCwIco">⛅</span>
+              <span class="nt-cw-temp" id="ntCwTemp">--°</span>
+              <div class="nt-cw-info">
+                <div class="nt-cw-city" id="ntCwCity">تهران • در حال دریافت...</div>
+                <div class="nt-cw-aqi" id="ntCwAqi"><span class="nt-cw-dot" id="ntCwDot"></span><span id="ntCwAqiTxt">کیفیت هوا --</span></div>
+              </div>
+            </div>
+            <div class="nt-cw-sep"></div>
+            <div class="nt-cw-tom">
+              <span class="nt-cw-tom-lbl" id="ntCwTomLbl">فردا</span>
+              <b class="nt-cw-tom-val" id="ntCwTomVal">--° تا --°</b>
+            </div>
+            <span class="nt-cw-caret" id="ntCwCaret">▾</span>
+          </button>
+
+          <!-- Expandable Rich Weather & 4-Day Forecast Panel -->
+          <div class="nt-cw-popover" id="ntCwPopover" role="region" aria-label="جزئیات آب‌وهوا و پیش‌بینی روزهای آینده" inert>
+            <div class="nt-card-head">
+              <div class="nt-w-head-l">
+                <b id="ntWeatherCity">🌤️ تهران</b>
+                <button type="button" id="btnNtAutoLoc" class="nt-mini-pill" title="تشخیص موقعیت دقیق محله">🎯 مکان من</button>
+                <button type="button" id="btnNtCityPick" class="nt-mini-pill" title="تغییر شهر آب‌وهوا">📍 شهر</button>
+              </div>
+              <div class="nt-mkt-head-r">
+                <button type="button" id="btnNtRefreshWeather" class="nt-mini-btn" title="بروزرسانی زنده آب‌وهوا">🔄</button>
+                <button type="button" id="btnCloseCwPopover" class="nt-mini-btn" title="بستن جزئیات">✕</button>
+              </div>
+            </div>
+
+            <!-- Quick City Picker Strip (collapsible) -->
+            <div class="nt-city-panel" id="ntCityPanel">
+              <div class="nt-city-chips" id="ntCityChips"></div>
+            </div>
+
+            <div class="nt-w-hero">
+              <div class="nt-w-main">
+                <div class="nt-w-svg-wrap" id="ntWeatherSvg"></div>
+                <div>
+                  <div class="nt-w-temp-row">
+                    <span class="nt-w-temp" id="ntWeatherTemp">--°</span>
+                    <span class="nt-w-hilo" id="ntWeatherHiLo">--° / --°</span>
+                  </div>
+                  <div class="nt-w-desc" id="ntWeatherDesc">در حال دریافت وضعیت هوا...</div>
+                  <div class="nt-w-feels" id="ntWeatherFeels">دمای حسی: --°</div>
+                </div>
+              </div>
+              <div class="nt-aqi-pill" id="ntWeatherAqiPill">
+                <span class="nt-aqi-lbl">AQI</span>
+                <b id="ntWeatherAqiVal">--</b>
+                <span class="nt-aqi-status" id="ntWeatherAqiTxt">--</span>
+                <span class="nt-aqi-sub" id="ntWeatherAqiSub"></span>
+              </div>
+            </div>
+
+            <div class="nt-w-metrics">
+              <div class="nt-w-metric"><span>💨 باد</span><b id="ntWWind">--</b></div>
+              <div class="nt-w-metric"><span>💧 رطوبت</span><b id="ntWHum">--</b></div>
+              <div class="nt-w-metric"><span>🌅 طلوع</span><b id="ntWRise">--:--</b></div>
+              <div class="nt-w-metric"><span>🌇 غروب</span><b id="ntWSet">--:--</b></div>
+            </div>
+
+            <div class="nt-w-forecast" id="ntWForecast"></div>
           </div>
-          <div style="display:flex;gap:4px">
-            <button id="todayBtn" class="btn sm" type="button">امروز</button>
-            <button id="nextMonBtn" class="btn sm" type="button">▶</button>
+        </div>
+      </div>
+
+      <div class="nt-hero-search-col" id="ntHeroSearchCol">
+        <!-- Custom Search Form with Crisp Engine SVG Icons -->
+        <form class="nt-search-form" id="ntSearchForm" autocomplete="off">
+          <div class="nt-eng-picker" id="ntEngPicker">
+            <button type="button" class="nt-eng-btn" id="ntEngBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="nt-eng-ico" id="ntEngCurIco"></span>
+              <span class="nt-eng-lbl" id="ntEngCurName">Google</span>
+              <svg class="nt-eng-caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="nt-eng-menu" id="ntEngMenu" role="listbox" inert></div>
+          </div>
+          <input id="ntSearchInp" type="text" class="nt-search-inp" placeholder="جستجو در وب یا وارد کردن آدرس سایت..." autofocus>
+          <button type="submit" class="nt-search-btn" id="ntSearchBtn">
+            <svg class="nt-search-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+            <span id="ntSearchBtnTxt">جستجو</span>
+          </button>
+        </form>
+
+        <div class="nt-links-bar" id="ntLinksBar"></div>
+      </div>
+    </section>
+
+    <!-- Urgent Emergency Closure Banner (Today / Tomorrow for User's City) -->
+    <div class="nt-top-emg-banner" id="ntTopEmergencyBanner" role="alert"></div>
+
+    <!-- Dynamic Reorderable Bento Grid -->
+    <main class="nt-bento" id="ntBentoGrid">
+      <!-- Card 1: Interactive Monthly Calendar -->
+      <section class="nt-card nt-cal-card" id="ntCard-cal" data-card-id="cal">
+        <div class="nt-card-head">
+          <div class="nt-cal-nav">
+            <button type="button" id="btnCalPrev" class="nt-mini-btn" title="ماه قبل">❮</button>
+            <b id="ntCalTitle" class="nt-cal-title">---</b>
+            <button type="button" id="btnCalNext" class="nt-mini-btn" title="ماه بعد">❯</button>
+          </div>
+          <div class="nt-cal-right">
+            <button type="button" id="btnCalSyncHol" class="nt-mini-btn" title="بروزرسانی آنلاین تعطیلات رسمی و اضطراری">🔄</button>
+            <button type="button" id="btnCalToday" class="nt-mini-pill">امروز</button>
           </div>
         </div>
-        <div id="calWdRow" class="cal-grid"></div>
-        <div id="calDaysGrid" class="cal-grid" style="margin-top:4px"></div>
-        <div class="card-hd" style="margin-top:12px;margin-bottom:6px">
-          <div class="card-title" id="dayEvTitle">📌 مناسبت‌ها و تعطیلات اضطراری</div>
-          <span id="selDateBadge" class="muted"></span>
+        <div class="nt-cal-weekdays" id="ntCalWeekdays"></div>
+        <div class="nt-cal-grid" id="ntCalGrid"></div>
+        <div class="nt-cal-footer" id="ntCalFooter">
+          <div class="nt-emg-box" id="ntEmergencyHolBox"></div>
+          <span class="nt-cal-sel-lbl" id="ntCalSelLbl">مناسبت‌های امروز</span>
+          <div class="nt-cal-ev-list" id="ntCalEvList"></div>
         </div>
-        <div id="dayEvList" class="ev-list"></div>
       </section>
+
+      <!-- Card 2: Full-Featured Smart Notes & Tasks Studio -->
+      <section class="nt-card nt-notes-card" id="ntCard-notes" data-card-id="notes">
+        <div class="nt-card-head">
+          <div class="nt-notes-title-grp">
+            <b id="ntNotesHead">📝 یادداشت‌ها و کارها</b>
+            <span class="nt-badge" id="ntNotesBadge">۰</span>
+          </div>
+          <button type="button" id="btnNtNoteAdvToggle" class="nt-mini-pill" title="تنظیم دسته‌بندی، اولویت و ساعت یادآور">⚙️ جزئیات</button>
+        </div>
+
+        <!-- Progress Strip -->
+        <div class="nt-notes-prog">
+          <div class="nt-notes-prog-top">
+            <span id="ntNotesProgLbl">پیشرفت کارها</span>
+            <b id="ntNotesProgPct">۰٪</b>
+          </div>
+          <div class="nt-prog-track"><div class="nt-prog-fill" id="ntNotesProgBar"></div></div>
+        </div>
+
+        <!-- Smart Add Form (supports Persian smart dates like فردا ساعت ۱۰ + category/prio/alarm) -->
+        <form class="nt-note-add-wrap" id="ntNoteAddForm">
+          <div class="nt-note-add-form">
+            <input type="text" id="ntQuickNoteInp" class="nt-note-inp" placeholder="ثبت هوشمند (مثلاً: فردا ساعت ۱۰ جلسه کاری #مهم)...">
+            <button type="submit" class="nt-note-add-btn" id="ntQuickNoteBtn" title="ثبت یادداشت">➕</button>
+          </div>
+          <div class="nt-note-adv" id="ntNoteAdvRow">
+            <select id="ntNoteCatSel" class="nt-mini-sel" title="دسته‌بندی">
+              <option value="شخصی">👤 شخصی</option>
+              <option value="کاری">💼 کاری</option>
+              <option value="مالی">💰 مالی</option>
+              <option value="خرید">🛒 خرید</option>
+              <option value="مهم">⭐ مهم</option>
+            </select>
+            <select id="ntNotePrioSel" class="nt-mini-sel" title="اولویت">
+              <option value="normal">عادی</option>
+              <option value="med">🟡 متوسط</option>
+              <option value="high">🔥 فوری</option>
+            </select>
+            <input type="time" id="ntNoteTimeInp" class="nt-mini-sel nt-time-inp" title="ساعت یادآور">
+            <label class="nt-pin-chk" title="سنجاق یادداشت">
+              <input type="checkbox" id="ntNotePinChk"> 📌
+            </label>
+          </div>
+        </form>
+
+        <!-- Search & Filter Chips -->
+        <div class="nt-notes-tools">
+          <input type="text" id="ntNoteSearchInp" class="nt-note-search" placeholder="🔍 جستجو در یادداشت‌ها و #تگ‌ها...">
+          <div class="nt-filter-row" id="ntNoteFilters">
+            <button type="button" class="nt-fchip act" data-nf="selday">📅 این روز</button>
+            <button type="button" class="nt-fchip" data-nf="all">همه</button>
+            <button type="button" class="nt-fchip" data-nf="active">⏳ باز</button>
+            <button type="button" class="nt-fchip" data-nf="pinned">📌 سنجاق</button>
+            <button type="button" class="nt-fchip" data-nf="high">🔥 فوری</button>
+            <button type="button" class="nt-fchip" data-nf="alarm">⏰ هشدار</button>
+            <button type="button" class="nt-fchip" data-nf="done">✅ انجام</button>
+          </div>
+        </div>
+
+        <div class="nt-notes-list" id="ntNotesList"></div>
+      </section>
+
+      <!-- Card 4: Vertical Stacked Live Gold, Metals & FX Market -->
+      <section class="nt-card nt-market-card" id="ntCard-market" data-card-id="market">
+        <div class="nt-card-head">
+          <b id="ntMarketTitle">💰 نرخ لحظه‌ای طلا و ارز</b>
+          <div class="nt-mkt-head-r">
+            <span class="nt-small-muted" id="ntMarketTime">--</span>
+            <button type="button" id="btnNtMktSelect" class="nt-mini-pill" title="انتخاب و اولویت‌بندی دارایی‌ها">⚙️ دارایی‌ها</button>
+            <button type="button" id="btnNtRefreshMkt" class="nt-mini-btn" title="بروزرسانی نرخ لحظه‌ای">🔄</button>
+          </div>
+        </div>
+
+        <div class="nt-filter-row" id="ntMktCatChips">
+          <button type="button" class="nt-fchip act" data-mcat="all">همه</button>
+          <button type="button" class="nt-fchip" data-mcat="metals">🪙 طلا و فلزات</button>
+          <button type="button" class="nt-fchip" data-mcat="fx">💵 ارزهای خارجی</button>
+        </div>
+
+        <!-- Collapsible Asset Selector & Priority Panel -->
+        <div class="nt-mkt-sel-panel" id="ntMktSelPanel">
+          <div class="nt-mkt-sel-head">
+            <span id="ntMktSelHint">دارایی‌های دلخواه را انتخاب یا اولویت‌بندی کنید:</span>
+            <button type="button" id="btnNtMktReset" class="nt-mini-pill">♻️ پیش‌فرض</button>
+          </div>
+          <div class="nt-mkt-sel-list" id="ntMktSelList"></div>
+        </div>
+
+        <!-- Stacked Vertical Asset Cards -->
+        <div class="nt-rates-list" id="ntRatesList"></div>
+      </section>
+
+      <!-- Card 5: Daily Live News (RSS Multi-Category) -->
+      <section class="nt-card nt-news-card" id="ntCard-news" data-card-id="news">
+        <div class="nt-card-head">
+          <b id="ntNewsTitle">📰 اخبار روز</b>
+          <div class="nt-mkt-head-r">
+            <span class="nt-small-muted" id="ntNewsTime">--</span>
+            <button type="button" id="btnNtRefreshNews" class="nt-mini-btn" title="بروزرسانی اخبار روز">🔄</button>
+          </div>
+        </div>
+        <div class="nt-filter-row" id="ntNewsCatChips">
+          <button type="button" class="nt-fchip act" data-ncat="top">🔥 برگزیده</button>
+          <button type="button" class="nt-fchip" data-ncat="eco">📊 اقتصاد</button>
+          <button type="button" class="nt-fchip" data-ncat="tech">💻 فناوری</button>
+          <button type="button" class="nt-fchip" data-ncat="sport">⚽ ورزش</button>
+          <button type="button" class="nt-fchip" data-ncat="world">🌍 بین‌الملل</button>
+        </div>
+        <div class="nt-news-list" id="ntNewsList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dedicated Design, Layout, Clock & Card Manager Studio Drawer -->
+  <div class="nt-drawer-backdrop" id="ntDesignBackdrop" inert>
+    <aside class="nt-drawer" id="ntDesignDrawer" role="dialog" aria-label="Design & Personalization Studio">
+      <div class="nt-drawer-head">
+        <div>
+          <b id="ntDesTitle">🎨 استودیو طراحی، چیدمان و شخصی‌سازی</b>
+          <div class="nt-small-muted" id="ntDesSub">تغییرات آنی و کم‌مصرف • همگام با تمام تب‌های جدید</div>
+        </div>
+        <button type="button" id="btnCloseDesignDrawer" class="nt-mini-btn">✕</button>
+      </div>
+
+      <div class="nt-drawer-body">
+        <!-- 1. Page Layout Presets & Clock Placement -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblLayout">📐 چیدمان صفحه و جایگاه ساعت</div>
+          <label class="nt-sub-lbl" id="ntLblPageLayout">نوع چیدمان کارت‌های صفحه:</label>
+          <div class="nt-layout-grid" id="ntLayoutGrid">
+            <button type="button" class="nt-lay-btn" data-layout-val="balanced">🧩 متعادل (۳ ستونه)</button>
+            <button type="button" class="nt-lay-btn" data-layout-val="wide4">🖥️ ۴ ستونه عریض</button>
+            <button type="button" class="nt-lay-btn" data-layout-val="sidebar">📌 تقویم بزرگ + کناری</button>
+            <button type="button" class="nt-lay-btn" data-layout-val="compact">🎯 فشرده و متمرکز</button>
+          </div>
+          <label class="nt-sub-lbl" id="ntLblClockPos" style="margin-top:6px">محل قرارگیری ساعت و تاریخ:</label>
+          <div class="nt-clockpos-grid" id="ntClockPosGrid">
+            <button type="button" class="nt-cpos-btn" data-cpos-val="center">⬆️ مرکز بالا</button>
+            <button type="button" class="nt-cpos-btn" data-cpos-val="top-right">↗️ بالا راست</button>
+            <button type="button" class="nt-cpos-btn" data-cpos-val="top-left">↖️ بالا چپ</button>
+            <button type="button" class="nt-cpos-btn" data-cpos-val="inline-bar">📏 فشرده در نوار بالا</button>
+            <button type="button" class="nt-cpos-btn" data-cpos-val="hidden">🚫 مخفی</button>
+          </div>
+        </div>
+
+        <!-- 2. Card Manager (Enable/Disable + Reorder) -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblCardMgr">🧩 مدیریت، جابه‌جایی و فعال/غیرفعال کردن کارت‌ها</div>
+          <div class="nt-small-muted">با ⬆️ ⬇️ ترتیب کارت‌ها را عوض کنید یا هر بخش را مخفی کنید:</div>
+          <div class="nt-card-mgr-list" id="ntCardMgrList"></div>
+          <div class="nt-des-subhead">بخش‌های بالای صفحه:</div>
+          <div class="nt-toggle-list">
+            <label class="nt-toggle-row">
+              <span><b>🔍 نوار جستجوی وب</b><small>جستجو با آیکون موتورهای جستجو</small></span>
+              <input type="checkbox" id="ntChkSecSearch">
+            </label>
+            <label class="nt-toggle-row">
+              <span><b>⚡ میانبرهای سریع (Speed Dial)</b><small>لینک‌های شخصی زیر نوار جستجو</small></span>
+              <input type="checkbox" id="ntChkSecLinks">
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Wallpapers (Built-in + Custom User Images) -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblWp">🖼️ پس‌زمینه داشبورد تب جدید</div>
+          <div class="nt-wp-grid" id="ntWpGrid"></div>
+          <div class="nt-custom-wp-box">
+            <input type="file" id="ntCustomWpFile" accept="image/*" multiple hidden>
+            <div class="nt-custom-wp-actions">
+              <button type="button" id="btnNtUploadWp" class="nt-custom-wp-upload">➕ انتخاب تصویر دلخواه از سیستم</button>
+              <button type="button" id="btnNtClearCustomWps" class="nt-mini-pill nt-custom-wp-clear" style="display:none" title="حذف تصاویر شخصی">🗑️ پاکسازی</button>
+            </div>
+            <div class="nt-custom-wp-grid" id="ntCustomWpGrid"></div>
+            <div class="nt-wp-dim-row" id="ntWpDimRow" style="display:none">
+              <div class="nt-wp-dim-head">
+                <span id="ntWpDimLbl">🌑 تیرگی روی تصویر (خوانایی بهتر متن)</span>
+                <b id="ntWpDimVal">۲۸٪</b>
+              </div>
+              <input type="range" id="ntWpDimRange" min="0" max="75" step="1" value="28">
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Theme Mode & Smart Toggles -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblTheme">🌓 حالت پوسته و تنظیمات هوشمند</div>
+          <div class="nt-seg-row" id="ntThemeSeg">
+            <button type="button" class="nt-seg-btn" data-theme-val="auto">خودکار</button>
+            <button type="button" class="nt-seg-btn" data-theme-val="light">☀️ روز</button>
+            <button type="button" class="nt-seg-btn" data-theme-val="dark">🌙 شب</button>
+          </div>
+          <div class="nt-toggle-list">
+            <label class="nt-toggle-row">
+              <span><b id="ntAtmTitle">🌦️ تطبیق هوشمند با آب‌وهوا و فصل</b><small id="ntAtmStatusText">تنظیم خودکار رنگ، پس‌زمینه و افکت‌های زنده جوی (باران، برف، ابر، مه، شب پرستاره) مطابق هوای فعلی</small></span>
+              <input type="checkbox" id="ntChkAutoAtm">
+            </label>
+            <label class="nt-toggle-row">
+              <span><b>🎉 تم مناسبتی خودکار</b><small>نوروز، یلدا، کریسمس</small></span>
+              <input type="checkbox" id="ntChkAutoFest">
+            </label>
+            <label class="nt-toggle-row">
+              <span><b>🗓️ نمایش تاریخ فرعی در خانه‌ها</b><small>نمایش عدد میلادی/شمسی کنار روزهای ماه</small></span>
+              <input type="checkbox" id="ntChkShowG">
+            </label>
+            <label class="nt-toggle-row">
+              <span><b>🌤️ کارت آب‌وهوای بازشونده زیر ساعت</b><small>با کلیک روی آن جزئیات کامل، تغییر شهر و پیش‌بینی ۴ روزه باز می‌شود</small></span>
+              <input type="checkbox" id="ntChkClockWeather">
+            </label>
+            <label class="nt-toggle-row">
+              <span><b>⏱️ نمایش ثانیه‌شمار ساعت</b><small>خاموش کردن ثانیه، مصرف CPU را نزدیک صفر می‌کند</small></span>
+              <input type="checkbox" id="ntChkShowSec">
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Accent Colors -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblAccent">✨ رنگ تاکیدی (Accent Color)</div>
+          <div class="nt-swatches" id="ntAccentSwatches"></div>
+        </div>
+
+        <!-- 6. Font & Font Size -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblFont">🔤 فونت و اندازه نوشته‌ها</div>
+          <select id="ntFontSel" class="nt-des-select" aria-label="Font">
+            <option value="vazirmatn">۱. وزیرمتن + اینتر (Vazirmatn)</option>
+            <option value="iransans">۲. شبنم / ایران‌سنس (Shabnam &amp; IRANSans)</option>
+            <option value="estedad">۳. آی‌بی‌ام پلکس (IBM Plex Sans Arabic)</option>
+            <option value="sahel">۴. ساحل (Sahel)</option>
+            <option value="notosans">۵. نوتو سنس (Noto Sans Arabic)</option>
+            <option value="notonaskh">۶. نوتو نسخ اصیل (Noto Naskh)</option>
+            <option value="dastkhat">۷. کایرو / ریدکس (Cairo &amp; Readex Pro)</option>
+          </select>
+          <div class="nt-scale-box">
+            <div class="nt-scale-top">
+              <span>🔎 اندازه نوشته‌ها و کارت‌ها</span>
+              <b id="ntScaleVal">۱۰۰٪</b>
+            </div>
+            <input type="range" id="ntScaleRange" min="90" max="116" step="2" value="100">
+            <div class="nt-scale-presets" id="ntScalePresets">
+              <button type="button" class="nt-mini-pill" data-fs="92">کوچک</button>
+              <button type="button" class="nt-mini-pill" data-fs="100">استاندارد</button>
+              <button type="button" class="nt-mini-pill" data-fs="108">بزرگ</button>
+              <button type="button" class="nt-mini-pill" data-fs="116">خیلی بزرگ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. All 18 UI Design Styles -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblUi">🎭 سبک طراحی (۱۸ تم کامل Smart Cal)</div>
+          <div class="nt-ui-grid" id="ntUiStyleGrid"></div>
+        </div>
+
+        <!-- 8. Language, Calendar System, First Day & Weekends -->
+        <div class="nt-des-sec">
+          <div class="nt-des-lbl" id="ntLblLang">🌐 زبان، تقویم و روزهای تعطیل هفته</div>
+          <div class="nt-two-col">
+            <div>
+              <label class="nt-sub-lbl">زبان (Language)</label>
+              <select id="ntLangSel" class="nt-des-select">
+                <option value="fa">🇮🇷 فارسی</option>
+                <option value="ku">☀️ کوردی</option>
+                <option value="en">🇬🇧 English</option>
+              </select>
+            </div>
+            <div>
+              <label class="nt-sub-lbl">تقویم اصلی</label>
+              <select id="ntCalTypeSel" class="nt-des-select">
+                <option value="jalali">☀️ هجری شمسی</option>
+                <option value="kurdish">🏔️ کوردی</option>
+                <option value="gregorian">🌍 میلادی</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:6px">
+            <label class="nt-sub-lbl">روز اول هفته</label>
+            <select id="ntFirstDaySel" class="nt-des-select">
+              <option value="0">شنبه (استاندارد ایران و کوردستان)</option>
+              <option value="1">یکشنبه (Sunday)</option>
+              <option value="2">دوشنبه (Monday)</option>
+            </select>
+          </div>
+          <div style="margin-top:6px">
+            <label class="nt-sub-lbl">روزهای تعطیل آخر هفته (چندانتخابی):</label>
+            <div class="nt-wk-chips" id="ntWeekendChips"></div>
+          </div>
+        </div>
+
+        <button type="button" id="btnNtResetDesign" class="nt-pill-btn nt-reset-btn">♻️ بازنشانی طراحی و چیدمان به پیش‌فرض</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div class="nt-modal" id="ntLinkModal" inert>
+    <div class="nt-modal-card">
+      <div class="nt-card-head">
+        <b id="ntLinkModalTitle">➕ افزودن میانبر سریع</b>
+        <button type="button" id="btnCloseLinkModal" class="nt-mini-btn">✕</button>
+      </div>
+      <form id="ntLinkForm" class="nt-modal-form">
+        <input type="text" id="ntLinkNameInp" class="nt-note-inp" placeholder="عنوان (مثلاً: دیجی‌کالا، لینکدین...)" required>
+        <input type="text" id="ntLinkUrlInp" class="nt-note-inp" dir="ltr" placeholder="https://example.com" required>
+        <input type="text" id="ntLinkIconInp" class="nt-note-inp" placeholder="آیکون/ایموجی (مثلاً: 🌐 یا 💼)" maxlength="4">
+        <div class="nt-modal-btns">
+          <button type="submit" class="nt-pill-btn nt-primary-btn">💾 ذخیره میانبر</button>
+          <button type="button" id="btnCancelLinkModal" class="nt-pill-btn">انصراف</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- Column 2: Live News Feed -->
-    <div class="col">
-      <section class="card">
-        <div class="card-hd">
-          <div class="card-title" id="newsTitle">📰 اخبار لحظه‌ای</div>
-          <button id="newsRefreshBtn" class="btn sm" type="button">🔄 بروزرسانی</button>
-        </div>
-        <div id="newsTabs" class="tabs">
-          <button class="tab act" data-cat="iran" type="button" id="ntab-iran">ایران</button>
-          <button class="tab" data-cat="tech" type="button" id="ntab-tech">فناوری</button>
-          <button class="tab" data-cat="economy" type="button" id="ntab-economy">اقتصاد</button>
-          <button class="tab" data-cat="sports" type="button" id="ntab-sports">ورزش</button>
-          <button class="tab" data-cat="world" type="button" id="ntab-world">جهان</button>
-        </div>
-        <div id="newsList" class="news-list"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-hd">
-          <div class="card-title" id="falTitle">🔮 پیام و طالع امروز</div>
-          <span id="falDateLbl" class="muted"></span>
-        </div>
-        <div id="falBody" style="font-size:12.5px;line-height:1.7"></div>
-      </section>
-    </div>
-
-    <!-- Column 3: Weather, Pomodoro, Quick Notes -->
-    <div class="col">
-      <section class="card">
-        <div class="card-hd">
-          <div class="card-title" id="weatherTitle">🌤️ آب‌وهوا</div>
-          <select id="citySel" class="btn sm">
-            <option value="35.6892,51.3890,تهران">تهران</option>
-            <option value="35.3149,46.9988,سنندج">سنندج</option>
-            <option value="36.2605,59.6168,مشهد">مشهد</option>
-            <option value="32.6546,51.6680,اصفهان">اصفهان</option>
-            <option value="29.5918,52.5837,شیراز">شیراز</option>
-            <option value="38.0962,46.2738,تبریز">تبریز</option>
-            <option value="37.2808,49.5832,رشت">رشت</option>
-            <option value="53.3498,-6.2603,Dublin">Dublin</option>
-            <option value="51.5072,-0.1276,London">London</option>
+  <!-- Edit Note Modal -->
+  <div class="nt-modal" id="ntNoteEditModal" inert>
+    <div class="nt-modal-card">
+      <div class="nt-card-head">
+        <b id="ntNoteEditTitle">✏️ ویرایش یادداشت</b>
+        <button type="button" id="btnCloseNoteEdit" class="nt-mini-btn">✕</button>
+      </div>
+      <form id="ntNoteEditForm" class="nt-modal-form">
+        <textarea id="ntEditNoteTxt" class="nt-note-textarea" rows="3" placeholder="متن یادداشت (خطوط با - تبدیل به چک‌لیست می‌شوند)..." required></textarea>
+        <div class="nt-two-col">
+          <select id="ntEditNoteCat" class="nt-des-select">
+            <option value="شخصی">👤 شخصی</option>
+            <option value="کاری">💼 کاری</option>
+            <option value="مالی">💰 مالی</option>
+            <option value="خرید">🛒 خرید</option>
+            <option value="مهم">⭐ مهم</option>
+          </select>
+          <select id="ntEditNotePrio" class="nt-des-select">
+            <option value="normal">اولویت عادی</option>
+            <option value="med">🟡 متوسط</option>
+            <option value="high">🔥 فوری</option>
           </select>
         </div>
-        <div class="weather-main">
-          <div>
-            <div id="wTemp" class="weather-temp">--°</div>
-            <div id="wDesc" class="muted">—</div>
-          </div>
-          <div id="wIcon" style="font-size:36px">🌤️</div>
+        <div class="nt-two-col">
+          <input type="time" id="ntEditNoteTime" class="nt-des-select">
+          <label class="nt-toggle-row" style="height:35px">
+            <span><b>📌 سنجاق</b></span>
+            <input type="checkbox" id="ntEditNotePin">
+          </label>
         </div>
-      </section>
-
-      <section class="card">
-        <div class="card-hd">
-          <div class="card-title" id="pomoTitle">⏱️ تایمر تمرکز (پومودورو)</div>
-          <span id="pomoStatus" class="muted"></span>
+        <div class="nt-modal-btns">
+          <button type="submit" class="nt-pill-btn nt-primary-btn">💾 ذخیره تغییرات</button>
+          <button type="button" id="btnCancelNoteEdit" class="nt-pill-btn">انصراف</button>
         </div>
-        <div id="pomoDisplay" class="pomo-display">25:00</div>
-        <div class="pomo-row">
-          <button id="pomoStartBtn" class="btn pri sm" type="button">▶ شروع</button>
-          <button id="pomoResetBtn" class="btn sm" type="button">↺ ریست</button>
-          <button class="btn sm pomo-preset" data-min="25" type="button">25m</button>
-          <button class="btn sm pomo-preset" data-min="5" type="button">5m</button>
-          <button class="btn sm pomo-preset" data-min="15" type="button">15m</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-hd">
-          <div class="card-title" id="notesTitle">📝 یادداشت‌ها و کارهای روز</div>
-          <span id="notesCount" class="muted">0</span>
-        </div>
-        <form id="noteForm" class="note-form">
-          <input id="noteInput" type="text" placeholder="یادداشت جدید برای روز انتخابی...">
-          <button class="btn pri sm" type="submit" id="noteAddBtn">➕</button>
-        </form>
-        <div id="notesList" class="note-list"></div>
-      </section>
+      </form>
     </div>
-  </main>
+  </div>
 
-  <script src="js/chrome-app.js"></script>
+  <script src="./newtab.js"></script>
 </body>
 </html>

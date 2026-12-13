@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Cal — تقویم هوشمند جامع</title>
+<link rel="stylesheet" href="./host.css">
+</head>
+<body>
+  <header class="ext-bar" id="extBar">
+    <div class="ext-brand">
+      <img src="./icons/icon-32.png" alt="Smart Cal" class="ext-logo">
+      <span class="ext-title">Smart Cal</span>
+      <span class="ext-ver">v81.9</span>
+    </div>
+    <div class="ext-actions">
+      <button type="button" id="btnExtDesign" class="ext-btn" title="باز کردن بخش طراحی، تم و فونت">🎨 طراحی</button>
+      <button type="button" id="btnExtSidePanel" class="ext-btn" title="باز کردن در پنل کناری کروم (Alt+Shift+C)">📌 پنل کناری</button>
+      <button type="button" id="btnExtFullTab" class="ext-btn" title="باز کردن در تب تمام‌صفحه">⛶ تمام‌صفحه</button>
+      <button type="button" id="btnExtRefresh" class="ext-btn ext-icon-btn" title="به‌روزرسانی آیکون و صفحه">🔄</button>
+    </div>
+  </header>
+  <main class="ext-stage">
+    <iframe id="scFrame" class="ext-frame" allow="clipboard-write; clipboard-read"></iframe>
+  </main>
+  <script src="./host.js"></script>
+</body>
+</html>

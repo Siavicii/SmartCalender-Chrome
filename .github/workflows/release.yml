@@ -17,8 +17,12 @@ jobs:
 
       - name: Validate manifest & JS
         run: |
-          node --check js/background.js
-          node --check js/chrome-app.js
+          node --check background.js
+          node --check host.js
+          node --check newtab.js
+          node --check app/js/chrome-bridge.js
+          node --check app/js/app.js
+          node --check app/js/prosuite.js
           python3 -c "import json; m=json.load(open('manifest.json')); print('VER=', m['version'])"
 
       - name: Package ZIP
@@ -26,7 +30,7 @@ jobs:
         run: |
           VER=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          zip -r "SmartCal-Chrome-v${VER}.zip" manifest.json newtab.html popup.html sidepanel.html holidays.json daily_fal.json css js icons fonts
+          zip -r "SmartCal-Chrome-v${VER}.zip" manifest.json background.js host.html host.css host.js newtab.html newtab.css newtab.js icons app
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
