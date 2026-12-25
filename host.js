@@ -69,6 +69,16 @@ async function resolveFetchRequest(url, options = {}) {
       return { ok: false, status: 404, error: String(err) };
     }
   }
+  // The user's own Cloudflare Worker is an optional host permission:
+  // request it on first use instead of holding *.workers.dev permanently.
+  try {
+    const host = new URL(rawUrl).hostname;
+    if (host.endsWith(".workers.dev") && chrome.permissions) {
+      const origins = ["https://*.workers.dev/*"];
+      const granted = await chrome.permissions.contains({ origins }).catch(() => false);
+      if (!granted) await chrome.permissions.request({ origins }).catch(() => false);
+    }
+  } catch (e) {}
   return new Promise((resolve) => {
     chrome.runtime.sendMessage(
       {
