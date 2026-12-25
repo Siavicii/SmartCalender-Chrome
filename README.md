@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧩 Smart Cal Chrome — افزونه گوگل کروم (`v82.4` • MV3)
+# 🧩 Smart Cal Chrome — افزونه گوگل کروم (`v82.5` • MV3)
 
 **تقویم هوشمند سه‌زبانه، داشبورد تب جدید (New Tab)، پنل کناری (Side Panel)، اخبار لحظه‌ای، نرخ طلا و ارز، آب‌وهوا و کیفیت هوا با آیکون عددی پویا در نوار ابزار کروم**
 
@@ -17,7 +17,7 @@
 
 ---
 
-## ✨ امکانات کلیدی نسخه `v82.4`
+## ✨ امکانات کلیدی نسخه `v82.5`
 
 <div align="center">
 
@@ -38,7 +38,7 @@
 
 ## 🚀 راهنمای نصب در کروم (Chrome / Edge / Brave)
 
-1. آخرین فایل `SmartCal-Chrome-v82.4.zip` را از بخش **[GitHub Releases](https://github.com/Siavicii/SmartCalender-Chrome/releases/latest)** دانلود و از حالت فشرده خارج کنید.
+1. آخرین فایل `SmartCal-Chrome-v82.5.zip` را از بخش **[GitHub Releases](https://github.com/Siavicii/SmartCalender-Chrome/releases/latest)** دانلود و از حالت فشرده خارج کنید.
 2. در مرورگر کروم وارد آدرس `chrome://extensions/` شوید.
 3. گزینه **Developer mode** (حالت برنامه‌نویس) را در بالا سمت راست فعال کنید.
 4. روی **Load unpacked** کلیک کرده و پوشه اکسترکت‌شده را انتخاب کنید.

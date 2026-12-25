@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Smart Cal — تقویم هوشمند جامع",
   "short_name": "Smart Cal",
-  "version": "82.4",
+  "version": "82.5",
   "description": "تقویم هوشمند فارسی، کوردی و میلادی، صفحه New Tab اختصاصی، نرخ لحظه‌ای طلا و ارز، آب‌وهوا، یادداشت و طالع روزانه با آیکون تاریخ پویا و پنل کناری کروم",
   "icons": {
     "16": "icons/icon-16.png",
