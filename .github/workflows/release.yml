@@ -25,6 +25,9 @@ jobs:
           node --check app/js/prosuite.js
           python3 -c "import json; m=json.load(open('manifest.json')); print('VER=', m['version'])"
 
+      - name: Run tests (gate before release)
+        run: node --test tests/*.test.mjs
+
       - name: Package ZIP
         id: pkg
         run: |
