@@ -313,6 +313,12 @@ function getEffectiveDark() {
 
 function getAutoFestiveUi() {
   if (cfg.autoFestive === false) return null;
+  // Birthday first, same priority as shared core festive-theme.js
+  // (the newtab fork previously had no birthday detection at all).
+  try {
+    const birth = safeJson(storeMap["cal_birth_v1"], null);
+    if (birth && Number(birth.m) === tod.jm && Number(birth.d) === tod.jd) return "birthday";
+  } catch (e) {}
   if ((tod.jm === 12 && tod.jd >= 29) || (tod.jm === 1 && tod.jd <= 13)) return "nowruz";
   if (tod.jm === 9 && (tod.jd === 29 || tod.jd === 30)) return "yalda";
   const g = toG(tod.jy, tod.jm, tod.jd);
@@ -518,8 +524,10 @@ function applyNtAtmosphereSync() {
   const isDark = getEffectiveDark();
   const colObj = COLORS[atm.colorIdx] || COLORS[0];
   const pri = isDark ? colObj.d : colObj.l;
-  document.documentElement.style.setProperty("--pri", pri);
-  document.documentElement.style.setProperty("--pri-soft", pri + "2e");
+  if (!getAutoFestiveUi()) {
+    document.documentElement.style.setProperty("--pri", pri);
+    document.documentElement.style.setProperty("--pri-soft", pri + "2e");
+  }
 
   if (stEl) {
     stEl.textContent = `${tr("فعال: فصل", "چالاک: وەرزی", "Active:")} ${atm.season.name}${atm.weatherLabel}${atm.fxLabel}`;
@@ -777,8 +785,15 @@ function applyThemeAndLang() {
 
   const colObj = COLORS[getEffectiveColorIndex()] || COLORS[0];
   const pri = isDark ? colObj.d : colObj.l;
-  document.documentElement.style.setProperty("--pri", pri);
-  document.documentElement.style.setProperty("--pri-soft", pri + "2e");
+  if (getAutoFestiveUi()) {
+    // Festive theme owns the accent (same rule as shared app.js applyCfg):
+    // an inline --pri would mute the occasion colours in the new tab.
+    document.documentElement.style.removeProperty("--pri");
+    document.documentElement.style.removeProperty("--pri-soft");
+  } else {
+    document.documentElement.style.setProperty("--pri", pri);
+    document.documentElement.style.setProperty("--pri-soft", pri + "2e");
+  }
 
   const fontKey = (cfg.font && FONT_STACKS[cfg.font]) ? cfg.font : "vazirmatn";
   document.documentElement.style.setProperty("--nt-font", FONT_STACKS[fontKey]);
@@ -945,6 +960,7 @@ function buildDesignDrawerOnce() {
     card.appendChild(nm);
     card.addEventListener("click", async () => {
       cfg.ui = s.id;
+      cfg.autoFestive = false; // manual choice wins, same as shared setUiStyle()
       ntPrefs.wp = "auto";
       await Promise.all([persistStoreKey("cal_cfg_v4", cfg, true), persistNtPrefs()]);
       applyThemeAndLang();
