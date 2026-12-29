@@ -272,6 +272,29 @@
         </div>
         <div class="nt-news-list" id="ntNewsList"></div>
       </section>
+
+      <!-- Card 6: Horoscope & Birthday (طالع و فال) — same as core fal tab -->
+      <section class="nt-card nt-fal-card" id="ntCard-fal" data-card-id="fal">
+        <div class="nt-card-head">
+          <div>
+            <b id="ntFalTitle">🔮 طالع‌بینی و فال روزانه</b>
+            <div class="nt-small-muted" id="ntFalDateSub">بر اساس تاریخ تولد و انرژی امروز</div>
+          </div>
+          <button type="button" id="btnNtFalRefresh" class="nt-mini-pill" title="طالع جدید">✨ طالع جدید</button>
+        </div>
+        <div class="nt-fal-birth-box">
+          <b id="ntFalBirthTitle">🎂 تاریخ تولد شما (شمسی):</b>
+          <div class="nt-fal-birth-row">
+            <select id="ntBDay" class="nt-mini-sel" aria-label="روز تولد"></select>
+            <select id="ntBMon" class="nt-mini-sel" aria-label="ماه تولد"></select>
+            <select id="ntBYear" class="nt-mini-sel" aria-label="سال تولد"></select>
+          </div>
+          <button type="button" class="nt-fal-save-btn" id="ntFalSaveBirthBtn">✨ ثبت تاریخ تولد و مشاهده طالع روزانه</button>
+        </div>
+        <div id="ntFalBday"></div>
+        <div id="ntFalBadges" class="nt-fal-badges"></div>
+        <div id="ntFalContent" class="nt-fal-content"></div>
+      </section>
     </main>
   </div>
 

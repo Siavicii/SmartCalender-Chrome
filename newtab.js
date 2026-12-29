@@ -146,7 +146,8 @@ const CARD_META = {
   cal:     { fa: "📅 تقویم ماهانه و مناسبت‌ها", ku: "📅 ڕۆژژمێری مانگانە", en: "📅 Monthly Calendar" },
   notes:   { fa: "📝 یادداشت‌ها و کارها",       ku: "📝 تێبینییەکان و ئەرکەکان", en: "📝 Smart Notes Studio" },
   market:  { fa: "💰 نرخ لحظه‌ای طلا و ارز",    ku: "💰 نرخی زێڕ و دراو", en: "💰 Live Gold & FX" },
-  news:    { fa: "📰 اخبار روز",                ku: "📰 هەواڵەکانی ڕۆژ",   en: "📰 Daily News" }
+  news:    { fa: "📰 اخبار روز",                ku: "📰 هەواڵەکانی ڕۆژ",   en: "📰 Daily News" },
+  fal:     { fa: "🔮 طالع‌بینی و فال روزانه",    ku: "🔮 بورج و فاڵی ڕۆژانە", en: "🔮 Daily Horoscope & Omen" }
 };
 
 const FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
@@ -194,8 +195,8 @@ const DEFAULT_NT_PREFS = {
   showClockWeather: true,
   showSec: false,
   sections: { search: true, links: true },
-  cardOrder: ["cal", "notes", "market", "news"],
-  cardsEnabled: { cal: true, notes: true, market: true, news: true }
+  cardOrder: ["cal", "notes", "market", "news", "fal"],
+  cardsEnabled: { cal: true, notes: true, market: true, news: true, fal: true }
 };
 
 // Accurate Birashk Jalali <-> Gregorian math
@@ -276,7 +277,7 @@ function escText(s) {
 
 function normalizeNtPrefs(raw) {
   const src = (raw && typeof raw === "object") ? raw : {};
-  const validIds = ["cal", "notes", "market", "news"];
+  const validIds = ["cal", "notes", "market", "news", "fal"];
   const rawOrder = Array.isArray(src.cardOrder) ? src.cardOrder.filter(id => validIds.includes(id)) : [];
   validIds.forEach(id => { if (!rawOrder.includes(id)) rawOrder.push(id); });
   const validLayouts = ["balanced", "wide4", "sidebar", "compact"];
@@ -299,7 +300,8 @@ function normalizeNtPrefs(raw) {
       cal: src.cardsEnabled?.cal !== false,
       notes: src.cardsEnabled?.notes !== false,
       market: src.cardsEnabled?.market !== false,
-      news: src.cardsEnabled?.news !== false
+      news: src.cardsEnabled?.news !== false,
+      fal: src.cardsEnabled?.fal !== false
     }
   };
 }
@@ -822,6 +824,7 @@ function applyThemeAndLang() {
   setL("ntMarketTitle", "💰 نرخ لحظه‌ای طلا و ارز", "💰 نرخی زێڕ و دراو", "💰 Live Gold & FX Rates");
   setL("btnNtMktSelect", "⚙️ دارایی‌ها", "⚙️ داراییەکان", "⚙️ Assets");
   setL("ntNewsTitle", "📰 اخبار روز", "📰 هەواڵەکانی ڕۆژ", "📰 Daily News");
+  renderFalCard();
 
   setL("ntDesTitle", "🎨 استودیو طراحی، چیدمان و شخصی‌سازی", "🎨 ستۆدیۆی دیزاین و ڕێکخستن", "🎨 Design & Layout Studio");
   setL("ntDesSub", "تغییرات آنی و کم‌مصرف • همگام با تمام تب‌های جدید", "گۆڕانکاریی خێرا و کەم‌سەرف", "Instant lightweight changes • Synced across tabs");
@@ -837,6 +840,350 @@ function applyThemeAndLang() {
 
   applyCardLayout();
   if (drawerBuilt) syncDesignDrawerActiveStates();
+}
+
+
+// ============================================================
+// HOROSCOPE & BIRTHDAY CARD (طالع و فال) — ported from shared core
+// horoscope.js so the newtab dashboard has the same birthday
+// definition + daily fal as popup/Android/PWA. Storage key is the
+// shared cal_birth_v1 inside smartcal_ls_v1, so a birthday saved
+// here is read by popup/sidepanel/full-tab and vice versa.
+// ============================================================
+const NT_ZODIAC_MONTHS=[
+  {m:"فروردین",sign:"حمل (قوچ)",en:"Aries golden ram nebula, spring cherry blossoms",sym:"♈",elem:"آتش 🔥",stone:"الماس و عقیق",pal:["#991B1B","#DC2626","#F59E0B"],wish:"سال جدید عمرت سرشار از شجاعت، آغازهای درخشان و پیروزی‌های بزرگ باد!"},
+  {m:"اردیبهشت",sign:"ثور (گاو)",en:"Taurus emerald garden, lush paradise flowers and golden light",sym:"♉",elem:"خاک 🌱",stone:"زمرد و فیروزه",pal:["#065F46","#059669","#34D399"],wish:"بهار زندگی‌ات همیشه سبز، آرام، پربرکت و سرشار از عشق و زیبایی باد!"},
+  {m:"خرداد",sign:"جوزا (دوپیکر)",en:"Gemini glowing twin stars, sky lanterns and turquoise clouds",sym:"♊",elem:"هوا 💨",stone:"مروارید و عقیق",pal:["#1E40AF","#3B82F6","#38BDF8"],wish:"ذهن خلاق و روح پرنشاطت در این سال جدید به زیباترین رویاهایت پرواز کند!"},
+  {m:"تیر",sign:"سرطان (خرچنگ)",en:"Cancer luminous pearl moon over calm bioluminescent ocean waves",sym:"♋",elem:"آب 💧",stone:"یاقوت و مروارید",pal:["#0F766E","#0D9488","#2DD4BF"],wish:"قلبت همیشه گرم، خانه‌ات پر از مهر و لحظه‌هایت سرشار از آرامش باد!"},
+  {m:"مرداد",sign:"اسد (شیر)",en:"Leo majestic golden lion crown, radiant solar flares and warm amber",sym:"♌",elem:"آتش 🔥",stone:"یاقوت زرد و کهربا",pal:["#B45309","#D97706","#FBBF24"],wish:"همچون خورشید بدرخشی و سال جدیدت پر از افتخار، شکوه و شادمانی باشد!"},
+  {m:"شهریور",sign:"سنبله (خوشه)",en:"Virgo golden wheat fields under sapphire twilight stars",sym:"♍",elem:"خاک 🌱",stone:"یاقوت کبود و یشم",pal:["#3730A3","#4F46E5","#818CF8"],wish:"تمام برنامه‌ها و آرزوهای دقیق و زیبایت در این سال به شیرینی به ثمر بنشیند!"},
+  {m:"مهر",sign:"میزان (ترازو)",en:"Libra golden scales balanced in autumn violet and rose sunset",sym:"♎",elem:"هوا 💨",stone:"اوپال و لاجورد",pal:["#6D28D9","#7C3AED","#C084FC"],wish:"زندگی‌ات همیشه سرشار از تعادل، مهر، هنر و لبخندهای ماندگار باد!"},
+  {m:"آبان",sign:"عقرب (کژدم)",en:"Scorpio mystical crimson ruby nebula and glowing stardust",sym:"♏",elem:"آب 💧",stone:"توپاز و عقیق سرخ",pal:["#881337","#BE123C","#FB7185"],wish:"اراده پولادین و نگاه عمیقت در سال جدید برایت شگفت‌انگیزترین موفقیت‌ها را بسازد!"},
+  {m:"آذر",sign:"قوس (کماندار)",en:"Sagittarius celestial golden arrow shooting across blue galaxy",sym:"♐",elem:"آتش 🔥",stone:"فیروزه و یاقوت",pal:["#1D4ED8","#2563EB","#60A5FA"],wish:"تیر آرزوهایت به هدف بنشیند و سال جدیدت پر از سفرهای خوش و ماجراجویی‌های شیرین باشد!"},
+  {m:"دی",sign:"جدی (بز)",en:"Capricorn majestic crystal mountain peak under northern lights",sym:"♑",elem:"خاک 🌱",stone:"گارنت و عقیق سیاه",pal:["#1E293B","#334155","#38BDF8"],wish:"قله‌های موفقیت یکی پس از دیگری زیر قدم‌های استوارت فتح شود؛ تولدت مبارک!"},
+  {m:"بهمن",sign:"دلو (آبریز)",en:"Aquarius glowing water bearer pouring liquid starlight in cyan sky",sym:"♒",elem:"هوا 💨",stone:"آمیتیست و فیروزه",pal:["#0369A1","#0284C7","#22D3EE"],wish:"ایده‌های نو و قلب مهربانت در این سال جدید دنیایی از اتفاقات خوب برایت بسازد!"},
+  {m:"اسفند",sign:"حوت (ماهی)",en:"Pisces two luminous koi fish swimming in dreamy indigo cosmos",sym:"♓",elem:"آب 💧",stone:"آکوامارین و یشم",pal:["#4338CA","#6366F1","#A5B4FC"],wish:"دریای زندگی‌ات همیشه آرام، رویاهایت شیرین و بهار پیش رویت پر از شکوفه باشد!"}
+];
+const NT_CHINESE_ANIMALS=[
+  {n:"موش",ico:"🐭"},{n:"گاو",ico:"🐮"},{n:"ببر",ico:"🐯"},{n:"خرگوش",ico:"🐰"},
+  {n:"اژدها",ico:"🐲"},{n:"مار",ico:"🐍"},{n:"اسب",ico:"🐴"},{n:"بز",ico:"🐐"},
+  {n:"میمون",ico:"🐵"},{n:"خروس",ico:"🐔"},{n:"سگ",ico:"🐶"},{n:"خوک",ico:"🐷"}
+];
+const NT_FAL_GENERAL=[
+  "امروز ستاره‌ها در موقعیتی قرار دارند که گشایش تازه‌ای در کارهای عقب‌افتاده شما ایجاد می‌شود. با آرامش و تمرکز قدم بردارید.",
+  "انرژی امروز به شما کمک می‌کند تصمیم مهمی را که مدت‌ها به تعویق انداخته بودید با اطمینان نهایی کنید.",
+  "خبری خوش یا پیامی غیرمنتظره از فردی نزدیک، حال و هوای امروز شما را دگرگون و پرانرژی خواهد کرد.",
+  "امروز زمان مناسبی برای برنامه‌ریزی بلندمدت و فاصله گرفتن از حاشیه‌هاست؛ شهود درونی شما مسیر درست را نشان می‌دهد.",
+  "یک فرصت تازه در مسیر شما قرار می‌گیرد؛ با هوشیاری و مشورت درست می‌توانید بهترین بهره را از آن ببرید.",
+  "صبر و حوصله‌ای که در روزهای گذشته به خرج دادید امروز به ثمر می‌نشیند و گره‌ای از کارتان باز می‌شود.",
+  "امروز روز درخشش ایده‌های خلاقانه شماست؛ هر قدم کوچکی که بردارید بازتاب مثبتی در آینده نزدیک خواهد داشت.",
+  "تغییری مثبت در روابط و محیط اطراف شما در حال شکل‌گیری است؛ با روی گشاده از اتفاقات جدید استقبال کنید."
+];
+const NT_FAL_WORK_MONEY=[
+  "در مسائل مالی و کاری، یک پیشنهاد یا ایده تازه می‌تواند درآمد یا بهره‌وری شما را افزایش دهد؛ جزئیات را با دقت بررسی کنید.",
+  "امروز از تصمیم‌های هیجانی در خرید یا سرمایه‌گذاری پرهیز کنید؛ حفظ تعادل مالی کلید موفقیت امروز شماست.",
+  "تلاش‌های حرفه‌ای شما مورد توجه قرار می‌گیرد و مسیر برای یک پیشرفت یا همکاری سودمند هموار می‌شود.",
+  "امروز برای پیگیری مطالبات مالی، قراردادها و سامان‌دهی امور کاری بسیار مساعد است.",
+  "با مدیریت زمان و اولویت‌بندی کارها، نتیجه‌ای فراتر از انتظار در محیط کار به دست می‌آورید.",
+  "گشایش مالی کوچکی در راه است که بخشی از دغدغه‌های اخیر شما را برطرف می‌کند."
+];
+const NT_FAL_EMOTION=[
+  "در روابط عاطفی و خانوادگی، گفت‌وگویی صمیمانه سوءتفاهم‌های کوچک را برطرف کرده و پیوندتان را عمیق‌تر می‌کند.",
+  "امروز مهربانی و توجه شما به اطرافیان، انرژی مثبت چندبرابری به زندگی خودتان بازمی‌گرداند.",
+  "لحظات آرام و دلنشینی در کنار خانواده یا دوستان در انتظار شماست؛ قدر این همدلی را بدانید.",
+  "اگر منتظر نشانه یا پیامی از فردی هستید، امروز زمان مناسبی برای برداشتن قدم اول با لحنی گرم و صادقانه است.",
+  "آرامش درونی و رضایت خاطر امروز شما باعث می‌شود اطرافیان نیز از هم‌صحبتی با شما لذت ببرند."
+];
+const NT_HAFEZ_THEMES = [
+  { key: "goshayesh", label: "گشایش و خبر خوش", intro: "در این فال، نشانه گشایش و خبر خوش دیده می‌شود؛", body: "اگر در کاری مکث یا نگرانی داشته‌اید، به‌زودی گره‌ای باز می‌شود و نتیجه زحمتتان روشن‌تر خواهد شد." },
+  { key: "sabr_omid", label: "امید و صبوری", intro: "پیام این بیت، امیدواری و حفظ آرامش در مسیر پیشِ رو است؛", body: "شرایط فعلی ماندگار نیست و با حوصله و توکل، اتفاقات به نفع شما شکل می‌گیرند." },
+  { key: "mohabbat", label: "مهر، صلح و همدلی", intro: "این بیت شما را به گفت‌وگوی صمیمانه و رفع دلخوری دعوت می‌کند؛", body: "در روابط عاطفی، خانوادگی یا کاری، نرمش و صداقت راه را برای تفاهم بیشتر باز می‌کند." },
+  { key: "tasmim", label: "تصمیم سنجیده و شجاعت", intro: "این فال بر هوشیاری و اقدام به‌موقع تاکید دارد؛", body: "پیش از تصمیم نهایی مشورت کنید، اما وقتی مسیر روشن شد با اعتمادبه‌نفس قدم بردارید." },
+  { key: "kar_mali", label: "برکت و برنامه‌ریزی", intro: "در مسائل کاری و مالی، نظم و دقت کلید پیشرفت شماست؛", body: "از تصمیم‌های عجولانه پرهیز کنید و روی کارهای عملی و قابل اتکا تمرکز نمایید." },
+  { key: "daroun_ravan", label: "آرامش درون و خودشناسی", intro: "این بیت یادآور بازگشت به آرامش درونی و قدر دانستن لحظه‌هاست؛", body: "از حاشیه‌ها و مقایسه خود با دیگران فاصله بگیرید تا ذهن و دلتان سبک‌تر شود." }
+];
+
+const NT_HAFEZ_FALLBACK_VERSES = [
+  { b: "مژده ای دل که مسیحا نفسی می‌آید / که ز انفاس خوشش بوی کسی می‌آید", th: "goshayesh" },
+  { b: "یوسف گمگشته بازآید به کنعان غم مخور / کلبه احزان شود روزی گلستان غم مخور", th: "sabr_omid" },
+  { b: "سحر با باد می‌گفتم حدیث آرزومندی / خطاب آمد که واثق شو به الطاف خداوندی", th: "sabr_omid" },
+  { b: "درخت دوستی بنشان که کام دل به بار آرد / نهال دشمنی برکن که رنج بی‌شمار آرد", th: "mohabbat" },
+  { b: "چو بشنوی سخن اهل دل مگو که خطاست / سخن‌شناس نه‌ای جان من خطا اینجاست", th: "tasmim" },
+  { b: "هر که شد محرم دل در حرم یار بماند / وان که این کار ندانست در انکار بماند", th: "mohabbat" },
+  { b: "بیا تا گل برافشانیم و می در ساغر اندازیم / فلک را سقف بشکافیم و طرحی نو دراندازیم", th: "tasmim" },
+  { b: "الا یا ایها الساقی ادر کاسا و ناولها / که عشق آسان نمود اول ولی افتاد مشکل‌ها", th: "kar_mali" },
+  { b: "دل می‌رود ز دستم صاحب دلان خدا را / دردا که راز پنهان خواهد شد آشکارا", th: "daroun_ravan" },
+  { b: "صبا به لطف بگو آن غزال رعنا را / که سر به کوه و بیابان تو داده‌ای ما را", th: "sabr_omid" },
+  { b: "روز وصل دوستداران یاد باد / یاد باد آن روزگاران یاد باد", th: "daroun_ravan" },
+  { b: "دوش دیدم که ملایک در میخانه زدند / گل آدم بسرشتند و به پیمانه زدند", th: "goshayesh" },
+  { b: "صلاح کار کجا و من خراب کجا / ببین تفاوت ره از کجاست تا به کجا", th: "tasmim" },
+  { b: "رسید مژده که ایام غم نخواهد ماند / چنان نماند چنین نیز هم نخواهد ماند", th: "sabr_omid" },
+  { b: "عشق و شباب و رندی مجموعه مراد است / چون جمع شد معانی گوی بیان توان زد", th: "daroun_ravan" },
+  { b: "زلف آشفته و خوی کرده و خندان‌لب و مست / پیرهن چاک و غزل‌خوان و صراحی در دست", th: "goshayesh" },
+  { b: "ساقیا آمدن عید مبارک بادت / وان مواعید که کردی مرواد از یادت", th: "goshayesh" },
+  { b: "غلام همت آنم که زیر چرخ کبود / ز هر چه رنگ تعلق پذیرد آزاد است", th: "daroun_ravan" },
+  { b: "دوش وقت سحر از غصه نجاتم دادند / وندر آن ظلمت شب آب حیاتم دادند", th: "goshayesh" },
+  { b: "حافظا علم و ادب ورز که در مجلس شاه / هر که را نیست ادب لایق صحبت نشود", th: "kar_mali" }
+];
+const NT_TAROT_CARDS_I18N = {
+  fa: [
+    {name:"خورشید",sym:"☀️",msg:"امروز وضوح، اعتمادبه‌نفس و نتیجه‌ی روشن در کارها همراه شماست. هر قدمی که با انگیزه بردارید، بازتاب مثبتی دارد."},
+    {name:"ستاره",sym:"⭐",msg:"پس از یک دوره‌ی شلوغ یا نامطمئن، آرامش و جهت درست به شما نشان داده می‌شود. به ایده‌های الهام‌بخش خود اعتماد کنید."},
+    {name:"ارابه",sym:"🏛️",msg:"با تمرکز و کنترل هیجانات می‌توانید مانعی را پشت سر بگذارید و در کار یا برنامه‌های شخصی جلو بیفتید."},
+    {name:"جهان",sym:"🌍",msg:"یک کار یا مسیر مهم به سرانجام خوشی می‌رسد. فرصتی مناسب برای جمع‌بندی و جشن گرفتن دستاوردهای کوچک است."},
+    {name:"اعتدال",sym:"⚖️",msg:"امروز بهترین نتیجه از میانه‌روی و پرهیز از افراط به‌دست می‌آید؛ زمان‌بندی آرام و سنجیده انتخاب کنید."},
+    {name:"قدرت",sym:"🦁",msg:"قدرت واقعی امروز در آرامش و بردباری شماست. با نرمی و درایت می‌توانید موقعیت‌های حساس را به خوبی مدیریت کنید."}
+  ],
+  ku: [
+    {name:"خۆر",sym:"☀️",msg:"ئەمڕۆ ڕوونی، متمانەبەخۆبوون و ئەنجامی باش لە کارەکانتدا هاوڕێت دەبێت. هەر هەنگاوێک بە هاندانەوە بینێیت، دەنگدانەوەی ئەرێنی دەبێت."},
+    {name:"ئەستێرە",sym:"⭐",msg:"دوای ماوەیەکی سەرقاڵ یان ناڕوون، ئارامی و ئاڕاستەی دروستت پیشان دەدرێت. متمانە بە بیرۆکە نوێیەکانت بکە."},
+    {name:"گالیسکە",sym:"🏛️",msg:"بە تەرکیز و کۆنترۆڵکردنی هەستەکانت دەتوانیت بەربەستێک تێپەڕێنیت و لە کار و بەرنامە تایبەتەکانتدا پێش بکەویت."},
+    {name:"جیهان",sym:"🌍",msg:"کارێک یان ڕێگایەکی گرنگ بە کۆتاییەکی خۆش دەگات. دەرفەتێکی گونجاوە بۆ کۆکردنەوە و ئاهەنگگێڕان بۆ دەستکەوتە بچووکەکان."},
+    {name:"هاوسەنگی",sym:"⚖️",msg:"ئەمڕۆ باشترین ئەنجام لە مامناوەندی و دوورکەوتنەوە لە زیادەڕۆیی بەدەست دێت؛ کاتەکانت بە ئارامی ڕێک بخە."},
+    {name:"هێز",sym:"🦁",msg:"هێزی ڕاستەقینە ئەمڕۆ لە ئارامی و خۆڕاگری تۆدایە. بە نەرمی و ژیری دەتوانیت دۆخە هەستیارەکان بە باشی بەڕێوە ببەیت."}
+  ],
+  en: [
+    {name:"The Sun",sym:"☀️",msg:"Clarity, confidence, and bright outcomes accompany your efforts today. Every motivated step brings a positive reflection."},
+    {name:"The Star",sym:"⭐",msg:"After a busy or uncertain stretch, calm and clear direction emerge. Trust the quiet inspiration guiding your ideas."},
+    {name:"The Chariot",sym:"🏛️",msg:"With steady focus and emotional balance, you can move past an obstacle and make visible progress in your plans."},
+    {name:"The World",sym:"🌍",msg:"An important task or chapter reaches a rewarding finish. Take a moment to wrap up loose ends and celebrate small wins."},
+    {name:"Temperance",sym:"⚖️",msg:"Today's best results come from moderation and harmony. Choose a calm, measured pace rather than rushing."},
+    {name:"Strength",sym:"🦁",msg:"True strength today lies in patience and gentle composure. Tact and warmth will help you navigate delicate moments smoothly."}
+  ]
+};
+const NT_ASTRAL_READINGS_I18N = {
+  fa: [
+    {title:"هم‌نشینی ماه و عطارد",msg:"ذهن شما برای تصمیم‌گیری‌های دقیق، مذاکره و مرتب کردن برنامه‌ها آماده است؛ از وضوح فکری امروز استفاده کنید."},
+    {title:"انرژی سیاره‌ی زهره",msg:"توجه به زیبایی، روابط صمیمی و ایجاد فضای دلنشین در محیط کار یا خانه، حال و هوای امروز را متعادل می‌کند."},
+    {title:"پرتوی مشتری و گشایش",msg:"نگاه خوش‌بینانه و آینده‌نگر به شما کمک می‌کند فرصت‌های رشد و یادگیری را ساده‌تر تشخیص دهید."},
+    {title:"نظم کیهانی زحل",msg:"ساختار منظم، پایبندی به قول‌ها و پایان‌دادن به کارهای نیمه‌تمام امروز بیشترین ارزش را دارد."}
+  ],
+  ku: [
+    {title:"هاوتەریبی مانگ و عەتارد",msg:"مێشکت ئامادەیە بۆ بڕیاردانی ورد، گفتوگۆ و ڕێکخستنی بەرنامەکان؛ سوود لە ڕوونی بیرکردنەوەی ئەمڕۆ وەربگرە."},
+    {title:"وزەی هەسارەی زوهرە",msg:"گرنگیدان بە جوانی، پەیوەندی گەرم و دروستکردنی کەشێکی خۆش لە کار یان ماڵدا، دۆخی ئەمڕۆت هاوسەنگ دەکات."},
+    {title:"تیشکی موشتەری و کرانەوە",msg:"تێڕوانینی گەشبینانە و داهاتووبین یارمەتیت دەدات دەرفەتەکانی گەشە و فێربوون بە ئاسانی ببینیت."},
+    {title:"ڕێکوپێکی گەردوونی زوحەل",msg:"پێکهاتەی ڕێکوپێک، پابەندبوون بە بەڵێنەکان و تەواوکردنی کارە نیوەچڵەکان ئەمڕۆ زۆرترین بەهایان هەیە."}
+  ],
+  en: [
+    {title:"Moon & Mercury Alignment",msg:"Your mind is sharp for clear decisions, thoughtful conversations, and organizing plans—make the most of today's mental clarity."},
+    {title:"Venusian Harmony",msg:"Focusing on beauty, warm connections, and a pleasant atmosphere at work or home brings welcome balance to your day."},
+    {title:"Jupiter's Expansion",msg:"An optimistic, forward-looking mindset helps you spot fresh opportunities for growth and learning more easily."},
+    {title:"Saturn's Cosmic Order",msg:"Steady structure, keeping commitments, and completing unfinished tasks carry the highest reward today."}
+  ]
+};
+const NT_LUCKY_COLORS_I18N = {
+  fa: ["آبی فیروزه‌ای", "سبز زمردی", "طلایی", "سفید صدفی", "بنفش یاسی", "سرمه‌ای", "نارنجی ملایم"],
+  ku: ["شینی فیروزەیی", "سەوزی زمردی", "زێڕینی", "سپی مرواری", "مۆری ڕووناک", "شینی تۆخ", "پرتەقاڵی کاڵ"],
+  en: ["Turquoise Blue", "Emerald Green", "Soft Gold", "Pearl White", "Lavender", "Midnight Navy", "Warm Coral"]
+};
+const NT_ZODIAC_EN_SIGN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const NT_ZODIAC_KU_SIGN=["کاوڕ (حەمەڵ)","گا (سەور)","دووانە (جەوزا)","قرژاڵ (سەرەتان)","شێر (ئەسەد)","فریشتە (سونبولە)","تەرازوو (میزان)","دووپشک (عەقرەب)","کەوان (قەوس)","گیسک (جەدی)","سەتڵ (دەلوو)","نەهەنگ (حووت)"];
+const NT_ZODIAC_EN_ELEM=["Fire 🔥","Earth 🌱","Air 💨","Water 💧","Fire 🔥","Earth 🌱","Air 💨","Water 💧","Fire 🔥","Earth 🌱","Air 💨","Water 💧"];
+const NT_ZODIAC_KU_ELEM=["ئاگر 🔥","خاک 🌱","با 💨","ئاو 💧","ئاگر 🔥","خاک 🌱","با 💨","ئاو 💧","ئاگر 🔥","خاک 🌱","با 💨","ئاو 💧"];
+const NT_ZODIAC_EN_STONE=["Diamond & Agate","Emerald & Turquoise","Pearl & Agate","Ruby & Pearl","Yellow Sapphire & Amber","Sapphire & Jade","Opal & Lapis","Topaz & Carnelian","Turquoise & Ruby","Garnet & Onyx","Amethyst & Turquoise","Aquamarine & Jade"];
+const NT_ZODIAC_KU_STONE=["ئەڵماس و عەقیق","زومڕود و فیرووزە","مرواری و عەقیق","یاقووت و مرواری","یاقووتی زەرد و کهرەبا","یاقووتی شین و یەشم","ئۆپاڵ و لاجەوەرد","تۆپاز و عەقیقی سوور","فیرووزە و یاقووت","گارنێت و عەقیقی ڕەش","ئەمەتیست و فیرووزە","ئاکوامارین و یەشم"];
+const NT_ANIMAL_EN=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
+const NT_ANIMAL_KU=["مشک","گا","پڵنگ","کەروێشک","نەهەنگ","مار","ئەسپ","مەڕ","مەیموون","کەڵەشێر","سەگ","بەراز"];
+const NT_FAL_GEN_EN=[
+    "Today the stars align to bring fresh breakthroughs in your pending plans. Move forward with calm confidence.",
+    "Today's energy empowers you to finalize an important decision with clarity and poise.",
+    "Uplifting news or an unexpected message from someone close will energize your day.",
+    "A great day for long-term planning and tuning out distractions; trust your inner intuition.",
+    "A new opportunity is opening up on your path—wise consultation will help you make the most of it."
+  ];
+const NT_FAL_GEN_KU=[
+    "ئەمڕۆ ئەستێرەکان لە دۆخێکدان کە کرانەوەی نوێ لە کارەکانت دروست دەکەن؛ بە ئارامی و سەرنج هەنگاو بنێ.",
+    "وزەی ئەمڕۆ یارمەتیت دەدات بڕیارێکی گرنگ بە دڵنیایی و ڕوونییەوە یەکلایی بکەیتەوە.",
+    "هەواڵێکی خۆش یان پەیامێکی چاوەڕواننەکراو لە کەسێکی نزیکەوە وزەیەکی نوێ بە ڕۆژەکەت دەبەخشێت.",
+    "ڕۆژێکی گونجاوە بۆ پلاندانانی درێژخایەن و دوورکەوتنەوە لە پەراوێز؛ پشت بە هەستی ناوەکی خۆت ببەستە.",
+    "دەرفەتێکی نوێ لەسەر ڕێگاتە؛ بە ڕاوێژی دروست دەتوانیت باشترین سوودی لێ وەربگریت."
+  ];
+const NT_FAL_WORK_EN=[
+    "In career and finances, a fresh proposal or idea can boost your productivity and income; review details carefully.",
+    "Avoid impulsive spending or risky investments today; financial balance is your key to success.",
+    "Your professional efforts are being noticed, paving the way for a rewarding collaboration."
+  ];
+const NT_FAL_WORK_KU=[
+    "لە کار و داراییدا بیرۆکە یان پێشنیارێکی نوێ دەتوانێت داهات و بەرهەمداریت زیاد بکات؛ وردەکارییەکان بە دیقەت بپشکنە.",
+    "لە بڕیاری خێرا و هەڵچووانە لە کڕین یان وەبەرهێنان خۆت بپارێزە؛ هاوسەنگی دارایی کلیلی سەرکەوتنە.",
+    "هەوڵەکانی کارت جێگەی سەرنجن و ڕێگە بۆ هاوکارییەکی بەسوود خۆش دەکەن."
+  ];
+const NT_FAL_EMO_EN=[
+    "In relationships and family life, a warm conversation clears up small misunderstandings and deepens your bond.",
+    "Your kindness and attention to loved ones today will return multiplied positive energy to your life.",
+    "Peaceful and joyful moments await you alongside family or friends; cherish the harmony."
+  ];
+const NT_FAL_EMO_KU=[
+    "لە پەیوەندییە سۆزداری و خێزانییەکاندا گفتوگۆیەکی دڵسۆزانە هەڵەتێگەیشتنە بچووکەکان چارەسەر دەکات.",
+    "میهرەبانی و گرنگیدانت بە دەوروبەر وزەی ئەرێنی چەندقات بۆ ژیانت دەگەڕێنێتەوە.",
+    "ساتەکانی ئارامی و خۆشی لەگەڵ خێزان و هاوڕێیان چاوەڕوانت دەکەن؛ قەدری ئەم هاودڵییە بزانە."
+  ];
+const NT_HAFEZ_EN=[
+    {b:"Glad tidings, O heart, a Messiah-breathed breeze arrives / Carrying the sweet fragrance of the beloved.",t:"A long-awaited breakthrough and joyful news are very close at hand."},
+    {b:"Lost Joseph shall return to Canaan, grieve not / The hut of sorrows shall bloom into a rose garden, grieve not.",t:"Current worries are temporary; circumstances will soon arrange themselves for the best."},
+    {b:"Plant the tree of friendship that fulfills the heart's desire / Uproot the sapling of enmity that brings endless sorrow.",t:"Empathy and harmony with those around you are the best keys to resolving today's matters."}
+  ];
+const NT_HAFEZ_KU=[
+    {b:"مژدە بێت ئەی دڵ کە هەناسەی مەسیحایی دێت / لە هەناسە خۆشەکەی بۆنی کەسێک دێت",t:"نیشانەی کرانەوە و هەواڵێکی خۆش لە ڕێگایە؛ بە ئومێدەوە بەردەوام بە."},
+    {b:"یووسفی ونبوو دەگەڕێتەوە بۆ کەنعان خەم مەخۆ / کۆشکی خەم ڕۆژێک دەبێتە گوڵستان خەم مەخۆ",t:"نیگەرانییەکانی ئێستا کاتین و دۆخەکە بەم زووانە بەرەو باشتر دەڕوات."},
+    {b:"درەختی دۆستایەتی بڕوێنە کە ئاواتی دڵ بێنێتە بەرهەم / نەمامی دوژمنایەتی هەڵکەنە کە ڕەنجی بێشومار دەهێنێت",t:"نەرمی، ڕاستگۆیی و هاودڵی لەگەڵ دەوروبەر باشترین ڕێگای چارەسەری کارەکانی ئەمڕۆیە."}
+  ];
+
+let ntFalOffset = 0;
+let ntFalInputSig = "";
+function getNtBirthCfg() {
+  const b = safeJson(storeMap["cal_birth_v1"], null);
+  if (b && isFinite(Number(b.y)) && Number(b.m) >= 1 && Number(b.m) <= 12 && Number(b.d) >= 1 && Number(b.d) <= 31) {
+    return { y: Number(b.y), m: Number(b.m), d: Number(b.d), name: String(b.name || "") };
+  }
+  return null;
+}
+function ntHafezTabir(beyt, themeKey) {
+  const th = NT_HAFEZ_THEMES.find(x => x.key === themeKey) || NT_HAFEZ_THEMES[0];
+  let hint = "";
+  if (/غم|اندوه|گریه|اشک|خزان|شب|ظلمت|درد|رنج/.test(beyt)) hint = " این بیت نشان می‌دهد سختی و دل‌تنگیش گذراست و پس از آن آرامش از راه می‌رسد.";
+  else if (/وصل|مژده|بهار|گل|دولت|اقبال|بشارت|سحر/.test(beyt)) hint = " حال‌وهوای این بیت نویدبخش گشایش، تازگی و دریافت خبر خوش است.";
+  else if (/عقل|تدبیر|پند|پیمان|عهد|وفا|یار/.test(beyt)) hint = " پایبندی به قول، صداقت و مشورت خردمندانه در این روز برای شما راهگشاست.";
+  return th.intro + " " + th.body + hint;
+}
+function initNtBirthInputs(force = false) {
+  const dS = document.getElementById("ntBDay"), mS = document.getElementById("ntBMon"), yS = document.getElementById("ntBYear");
+  if (!dS || !mS || !yS) return;
+  const cType = cfg.calType || "jalali";
+  const sig = cType + "|" + (cfg.lang || "fa") + "|" + JSON.stringify(getNtBirthCfg());
+  if (!force && sig === ntFalInputSig && dS.options.length) return;
+  ntFalInputSig = sig;
+  const birth = getNtBirthCfg();
+  const refB = birth || { y: Math.max(1320, tod.jy - 25), m: tod.jm, d: tod.jd };
+  const GM_FA = ["ژانویه (۱)","فوریه (۲)","مارس (۳)","آوریل (۴)","می (۵)","ژوئن (۶)","ژوئیه (۷)","اوت (۸)","سپتامبر (۹)","اکتبر (۱۰)","نوامبر (۱۱)","دسامبر (۱۲)"];
+  dS.innerHTML = ""; mS.innerHTML = ""; yS.innerHTML = "";
+  for (let d = 1; d <= 31; d++) dS.innerHTML += `<option value="${d}">${fa(d)}</option>`;
+  if (cType === "gregorian") {
+    const mArr = cfg.lang === "en" ? EN_MONTHS : GM_FA;
+    mArr.forEach((m, i) => mS.innerHTML += `<option value="${i + 1}">${m}</option>`);
+    const maxY = new Date().getFullYear();
+    for (let y = 1940; y <= maxY; y++) yS.innerHTML += `<option value="${y}">${fa(y)}</option>`;
+    const gB = toG(refB.y, refB.m, refB.d);
+    dS.value = gB.gd; mS.value = gB.gm; yS.value = Math.min(maxY, Math.max(1940, gB.gy));
+  } else if (cType === "kurdish") {
+    KU_MONTHS.forEach((m, i) => mS.innerHTML += `<option value="${i + 1}">${m}</option>`);
+    for (let y = 1320 + 1321; y <= tod.jy + 1321; y++) yS.innerHTML += `<option value="${y}">${fa(y)}</option>`;
+    dS.value = refB.d; mS.value = refB.m; yS.value = Math.min(tod.jy, Math.max(1320, refB.y)) + 1321;
+  } else {
+    FA_MONTHS.forEach((m, i) => mS.innerHTML += `<option value="${i + 1}">${m}</option>`);
+    for (let y = 1320; y <= tod.jy; y++) yS.innerHTML += `<option value="${y}">${fa(y)}</option>`;
+    dS.value = refB.d; mS.value = refB.m; yS.value = Math.min(tod.jy, Math.max(1320, refB.y));
+  }
+}
+async function saveNtBirthAndCalcFal() {
+  const d = Number(document.getElementById("ntBDay").value);
+  const m = Number(document.getElementById("ntBMon").value);
+  const y = Number(document.getElementById("ntBYear").value);
+  const prev = getNtBirthCfg();
+  const cType = cfg.calType || "jalali";
+  let jy, jm, jd;
+  if (cType === "gregorian") {
+    const validGd = Math.min(d, new Date(y, m, 0).getDate());
+    document.getElementById("ntBDay").value = validGd;
+    const j = toJ(y, m, validGd); jy = j.jy; jm = j.jm; jd = j.jd;
+  } else if (cType === "kurdish") {
+    jy = y - 1321; jm = m; jd = Math.min(d, mLen(jy, jm));
+    document.getElementById("ntBDay").value = jd;
+  } else {
+    jy = y; jm = m; jd = Math.min(d, mLen(jy, jm));
+    document.getElementById("ntBDay").value = jd;
+  }
+  await persistStoreKey("cal_birth_v1", { y: jy, m: jm, d: jd, name: (prev && prev.name) || "" }, false);
+  ntFalOffset = 0;
+  ntFalInputSig = "";
+  applyThemeAndLang(); // birthday festive theme applies immediately on the day
+  renderCalendar();
+  renderFalCard();
+}
+function renderFalCard() {
+  const box = document.getElementById("ntFalContent");
+  if (!box) return;
+  initNtBirthInputs();
+  const birth = getNtBirthCfg();
+  const hasBirth = !!birth;
+  const { y, m, d } = hasBirth ? birth : { y: tod.jy, m: tod.jm, d: tod.jd };
+  const z = NT_ZODIAC_MONTHS[m - 1];
+  const animalIdx = (((y - 1399) % 12) + 12) % 12;
+  const animal = NT_CHINESE_ANIMALS[animalIdx];
+  let ageY = tod.jy - y, ageM = tod.jm - m, ageD = tod.jd - d;
+  if (ageD < 0) { ageM--; ageD += mLen(tod.jy, tod.jm === 1 ? 12 : tod.jm - 1); }
+  if (ageM < 0) { ageY--; ageM += 12; }
+  const seed = Math.abs((tod.jy * 366 + tod.jm * 31 + tod.jd) + (y * 13 + m * 7 + d * 3) + ntFalOffset * 19);
+  const pick = (len, s) => Math.abs(s) % len;
+  const isEn = cfg.lang === "en", isKu = cfg.lang === "ku";
+  const lang = isEn ? "en" : (isKu ? "ku" : "fa");
+  const gDisp = isEn ? NT_FAL_GEN_EN[pick(NT_FAL_GEN_EN.length, seed)] : (isKu ? NT_FAL_GEN_KU[pick(NT_FAL_GEN_KU.length, seed)] : NT_FAL_GENERAL[pick(NT_FAL_GENERAL.length, seed)]);
+  const wDisp = isEn ? NT_FAL_WORK_EN[pick(NT_FAL_WORK_EN.length, seed * 3 + d)] : (isKu ? NT_FAL_WORK_KU[pick(NT_FAL_WORK_KU.length, seed * 3 + d)] : NT_FAL_WORK_MONEY[pick(NT_FAL_WORK_MONEY.length, seed * 3 + d)]);
+  const eDisp = isEn ? NT_FAL_EMO_EN[pick(NT_FAL_EMO_EN.length, seed * 5 + m)] : (isKu ? NT_FAL_EMO_KU[pick(NT_FAL_EMO_KU.length, seed * 5 + m)] : NT_FAL_EMOTION[pick(NT_FAL_EMOTION.length, seed * 5 + m)]);
+  const fb = NT_HAFEZ_FALLBACK_VERSES[pick(NT_HAFEZ_FALLBACK_VERSES.length, seed * 7 + y + d)];
+  const hObj = isEn ? NT_HAFEZ_EN[pick(NT_HAFEZ_EN.length, seed * 7 + y + d)] : (isKu ? NT_HAFEZ_KU[pick(NT_HAFEZ_KU.length, seed * 7 + y + d)] : null);
+  const beytDisp = hObj ? hObj.b : fb.b;
+  const tabirDisp = hObj ? hObj.t : ntHafezTabir(fb.b, fb.th);
+  const signDisp = isEn ? NT_ZODIAC_EN_SIGN[m - 1] : (isKu ? NT_ZODIAC_KU_SIGN[m - 1] : z.sign);
+  const elemDisp = isEn ? NT_ZODIAC_EN_ELEM[m - 1] : (isKu ? NT_ZODIAC_KU_ELEM[m - 1] : z.elem);
+  const stoneDisp = isEn ? NT_ZODIAC_EN_STONE[m - 1] : (isKu ? NT_ZODIAC_KU_STONE[m - 1] : z.stone);
+  const animDisp = isEn ? NT_ANIMAL_EN[animalIdx] : (isKu ? NT_ANIMAL_KU[animalIdx] : animal.n);
+  const luckyNum = (pick(9, seed + d) + 1);
+  const luckyCol = NT_LUCKY_COLORS_I18N[lang][pick(NT_LUCKY_COLORS_I18N[lang].length, seed + m)];
+  const energyPct = 72 + (pick(27, seed * 11 + m));
+  const tCard = NT_TAROT_CARDS_I18N[lang][pick(NT_TAROT_CARDS_I18N[lang].length, seed * 4 + d)];
+  const aRead = NT_ASTRAL_READINGS_I18N[lang][pick(NT_ASTRAL_READINGS_I18N[lang].length, seed * 2 + m)];
+
+  const setT = (id, f, k, e) => { const el = document.getElementById(id); if (el) el.textContent = tr(f, k, e); };
+  setT("ntFalTitle", "🔮 طالع‌بینی و فال روزانه", "🔮 بورج و فاڵی ڕۆژانە", "🔮 Daily Horoscope & Omen");
+  setT("btnNtFalRefresh", "✨ طالع جدید", "✨ بەختی نوێ", "✨ New Reading");
+  const cType = cfg.calType || "jalali";
+  if (cType === "gregorian") setT("ntFalBirthTitle", "🎂 تاریخ تولد شما (میلادی):", "🎂 ڕێکەوتی لەدایکبوونت (زایینی):", "🎂 Your Birth Date (Gregorian):");
+  else if (cType === "kurdish") setT("ntFalBirthTitle", "🎂 تاریخ تولد شما (کوردی):", "🎂 ڕێکەوتی لەدایکبوونت (کوردی):", "🎂 Your Birth Date (Kurdish):");
+  else setT("ntFalBirthTitle", "🎂 تاریخ تولد شما (شمسی):", "🎂 ڕێکەوتی لەدایکبوونت (هەتاوی):", "🎂 Your Birth Date (Solar Hijri):");
+  setT("ntFalSaveBirthBtn", "✨ ثبت تاریخ تولد و مشاهده طالع روزانه", "✨ تۆمارکردنی لەدایکبوون و بینینی بەختی ڕۆژانە", "✨ Save Birth Date & View Horoscope");
+  const sub = document.getElementById("ntFalDateSub");
+  if (sub) sub.textContent = hasBirth
+    ? tr(`ویژه ${fa(tod.jd)} ${FA_MONTHS[tod.jm - 1]} ${fa(tod.jy)} • سن دقیق: ${fa(Math.max(0, ageY))} سال و ${fa(ageM)} ماه`,
+         `تایبەت بە ${fa(tod.jd)}ی ${KU_MONTHS[tod.jm - 1]} ${fa(tod.jy + 1321)} • تەمەن: ${fa(Math.max(0, ageY))} ساڵ و ${fa(ageM)} مانگ`,
+         `For ${tod.jd} ${FA_MONTHS[tod.jm - 1]} ${tod.jy} • Exact Age: ${Math.max(0, ageY)} yrs, ${ageM} mos`)
+    : tr("بر اساس تاریخ تولد و انرژی امروز", "بەپێی ڕێکەوتی لەدایکبوون و وزەی ئەمڕۆ", "Based on your birth date and today's energy");
+
+  const bdayBox = document.getElementById("ntFalBday");
+  if (bdayBox) {
+    if (!hasBirth) {
+      bdayBox.innerHTML = `<div class="nt-fal-hint">🎂 ${escText(tr("برای نمایش روزشمار تولد، سن دقیق و طالع شخصی، تاریخ تولد خود را بالا انتخاب و ثبت کنید.", "بۆ پیشاندانی ڕۆژژمێری لەدایکبوون و بەختی تایبەت، ڕێکەوتی لەدایکبوونت لە سەرەوە تۆمار بکە.", "Select and save your birth date above to unlock your personalized horoscope and birthday countdown."))}</div>`;
+    } else if (tod.jm === birth.m && tod.jd === birth.d) {
+      const ageYears = Math.max(1, tod.jy - birth.y);
+      bdayBox.innerHTML = `<div class="nt-fal-bday-banner"><b>🎉 ${escText(tr("تولدت مبارک! 🎂", "ڕۆژی لەدایکبوونت پیرۆز بێت! 🎂", "Happy Birthday! 🎂"))}</b><div>${escText(tr(`آغاز ${fa(ageYears)} سالگی زندگی‌ات سرشار از سلامتی، عشق و موفقیت‌های درخشان باد! طالع و پیام ویژه روز تولدت همین‌جا آماده است.`, `دەستپێکی ${fa(ageYears)} ساڵەی تەمەنت پڕ بێت لە تەندروستی، خۆشەویستی و سەرکەوتنی گەشاوە!`, `Wishing your ${ageYears}th year to be filled with health, love, and bright success! Your special birthday horoscope is ready.`))}</div></div>`;
+    } else {
+      let nextJdn = j2d(tod.jy, birth.m, Math.min(birth.d, mLen(tod.jy, birth.m)));
+      const todayJdn = j2d(tod.jy, tod.jm, tod.jd);
+      if (nextJdn < todayJdn) nextJdn = j2d(tod.jy + 1, birth.m, Math.min(birth.d, mLen(tod.jy + 1, birth.m)));
+      const daysLeft = nextJdn - todayJdn;
+      const mNameB = (cfg.lang === "ku" || cfg.calType === "kurdish") ? KU_MONTHS[birth.m - 1] : FA_MONTHS[birth.m - 1];
+      bdayBox.innerHTML = `<div class="nt-fal-countdown"><span>🎈 ${escText(tr("روزشمار تا جشن تولد بعدی شما", "ڕۆژژمێر تا ڕۆژی لەدایکبوونی داهاتووت", "Countdown to your next Birthday"))} (${fa(birth.d)} ${escText(mNameB)}):</span><b>${fa(daysLeft)} ${escText(tr("روز مانده", "ڕۆژ ماوە", "days left"))}</b></div>`;
+    }
+  }
+
+  const badges = document.getElementById("ntFalBadges");
+  if (badges) badges.innerHTML = `
+    <div class="nt-fal-badge"><div class="nt-fal-badge-lbl">${escText(tr("برج فلکی ماه تولد", "بورجی مانگی لەدایکبوون", "Birth Month Zodiac"))}</div><b>${z.sym} ${escText(signDisp)}</b><div class="nt-fal-badge-sub">${escText(tr("عنصر:", "توخم:", "Element:"))} ${escText(elemDisp)} • ${escText(tr("سنگ:", "بەرد:", "Gem:"))} ${escText(stoneDisp)}</div></div>
+    <div class="nt-fal-badge"><div class="nt-fal-badge-lbl">${escText(tr("طالع سال تولد", "بورجی ساڵی لەدایکبوون", "Birth Year Sign"))} (${fa(y)})</div><b>${animal.ico} ${escText(tr("سال", "ساڵی", "Year of"))} ${escText(animDisp)}</b><div class="nt-fal-badge-sub">${escText(tr("انرژی:", "وزە:", "Energy:"))} ${fa(energyPct)}% • ${escText(tr("عدد:", "ژمارە:", "Lucky #:"))} ${fa(luckyNum)}</div></div>`;
+
+  box.innerHTML = `
+    <div class="nt-fal-block"><b class="nt-fal-block-t">🌟 ${escText(tr("طالع روزانه شما", "طالع و بەختی ئەمڕۆت", "Your Daily Horoscope"))}</b>
+      <div><b>${escText(tr("• کلی:", "• گشتی:", "• Overview:"))}</b> ${escText(gDisp)}</div>
+      <div><b>${escText(tr("• کار و مالی:", "• کار و دارایی:", "• Work & Money:"))}</b> ${escText(wDisp)}</div>
+      <div><b>${escText(tr("• روابط و احساسات:", "• پەیوەندی و هەست:", "• Relationships:"))}</b> ${escText(eDisp)}</div></div>
+    <div class="nt-fal-block"><b class="nt-fal-block-t">🌌 ${escText(tr("پیام صور فلکی و برج شما", "پەیامی ئەستێرە و بورجەکەت", "Celestial & Zodiac Reading"))}</b>
+      <div class="nt-fal-badge-sub">${escText(aRead.title)} • ${escText(tr("رنگ مناسب:", "ڕەنگی گونجاو:", "Lucky Color:"))} <b>${escText(luckyCol)}</b></div>
+      <span>${escText(aRead.msg)} (${escText(tr("عنصر برج شما:", "توخمی بورجەکەت:", "Zodiac element:"))} ${escText(elemDisp)})</span></div>
+    <div class="nt-fal-block"><b class="nt-fal-block-t">🃏 ${escText(tr("فال کارت تاروت امروز", "فاڵی کارتی تارۆتی ئەمڕۆ", "Today's Tarot Card"))} • ${tCard.sym} ${escText(tCard.name)}</b>
+      <span>${escText(tCard.msg)}</span></div>
+    <div class="nt-fal-block nt-fal-hafez"><b class="nt-fal-block-t">📜 ${escText(tr("فال حافظ • دیوان حافظ (بیت برگزیده امروز)", "فاڵی حافز • دیوانی حافز", "Hafez Omen • Divan of Hafez (Today's Verse)"))}</b>
+      <div class="nt-fal-beyt">«${escText(beytDisp)}»</div>
+      <div><b>${escText(tr("تعبیر ساده و قابل فهم:", "تێگەیشتنی سادە:", "Plain Meaning:"))}</b> ${escText(tabirDisp)}</div></div>`;
 }
 
 // ============================================================
@@ -3231,6 +3578,7 @@ document.getElementById("ntLangSel").addEventListener("change", async (e) => {
   renderWeatherFromStore();
   renderMarketFromStore();
   renderNewsFromCache();
+  renderFalCard();
   if (ntPrefs.cardsEnabled.news) refreshNewsCategory(currentNewsCat, false);
 });
 document.getElementById("ntCalTypeSel").addEventListener("change", async (e) => {
@@ -3348,6 +3696,8 @@ document.getElementById("btnNtCityPick").addEventListener("click", () => {
 document.getElementById("btnNtRefreshWeather").addEventListener("click", refreshWeatherOnly);
 document.getElementById("btnNtRefreshMkt").addEventListener("click", refreshMarketOnly);
 document.getElementById("btnNtRefreshNews").addEventListener("click", () => refreshNewsCategory(currentNewsCat, true));
+document.getElementById("btnNtFalRefresh").addEventListener("click", () => { ntFalOffset = (ntFalOffset + 17) % 100003; renderFalCard(); });
+document.getElementById("ntFalSaveBirthBtn").addEventListener("click", saveNtBirthAndCalcFal);
 document.querySelectorAll("#ntNewsCatChips .nt-fchip").forEach(btn => {
   btn.addEventListener("click", () => {
     currentNewsCat = btn.getAttribute("data-ncat") || "top";
@@ -3445,6 +3795,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     renderNotes();
     renderWeatherFromStore();
     renderMarketFromStore();
+    renderFalCard();
   }
   if (changes[NT_PREFS_KEY]) {
     ntPrefs = normalizeNtPrefs(changes[NT_PREFS_KEY].newValue);
