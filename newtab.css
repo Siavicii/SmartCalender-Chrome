@@ -346,33 +346,40 @@ html[data-ui="paper"][data-theme="dark"] {
 }
 
 html[data-ui="nowruz"][data-theme="light"] {
+  --pri: #059669; --pri-soft: rgba(5,150,105,0.16);
   --page-bg: linear-gradient(135deg, #A7F3D0 0%, #FBCFE8 52%, #FEF08A 100%);
   --card: rgba(255, 255, 255, 0.86); --brd: rgba(16, 185, 129, 0.32);
 }
 html[data-ui="nowruz"][data-theme="dark"] {
+  --pri: #34D399; --pri-soft: rgba(52,211,153,0.18);
   --page-bg: linear-gradient(135deg, #06281E 0%, #1E132B 55%, #1E2A12 100%);
   --card: rgba(9, 34, 27, 0.86); --brd: rgba(52, 211, 153, 0.30);
 }
 
 html[data-ui="christmas"][data-theme="light"] {
+  --pri: #DC2626; --pri-soft: rgba(220,38,38,0.14);
   --page-bg: linear-gradient(135deg, #FECACA 0%, #F0FDF4 52%, #BAE6FD 100%);
   --card: rgba(255, 255, 255, 0.88); --brd: rgba(220, 38, 38, 0.25);
 }
 html[data-ui="christmas"][data-theme="dark"] {
+  --pri: #F87171; --pri-soft: rgba(248,113,113,0.18);
   --page-bg: linear-gradient(135deg, #240B0E 0%, #092418 55%, #0F1E33 100%);
   --card: rgba(28, 12, 16, 0.86); --brd: rgba(248, 113, 113, 0.28);
 }
 
 html[data-ui="yalda"] {
+  --pri: #FB7185; --pri-soft: rgba(251,113,133,0.18);
   --page-bg: linear-gradient(135deg, #2B0714 0%, #0B2A18 58%, #261606 100%);
   --card: rgba(34, 9, 18, 0.86); --brd: rgba(251, 113, 133, 0.34);
 }
 
 html[data-ui="birthday"][data-theme="light"] {
+  --pri: #D946EF; --pri-soft: rgba(217,70,239,0.15);
   --page-bg: linear-gradient(135deg, #FDE68A 0%, #FBCFE8 52%, #DDD6FE 100%);
   --card: rgba(255, 255, 255, 0.88); --brd: rgba(236, 72, 153, 0.28);
 }
 html[data-ui="birthday"][data-theme="dark"] {
+  --pri: #E879F9; --pri-soft: rgba(232,121,249,0.18);
   --page-bg: linear-gradient(135deg, #2A1038 0%, #3A0E2B 52%, #2B1D08 100%);
   --card: rgba(34, 14, 48, 0.86); --brd: rgba(244, 114, 182, 0.32);
 }
